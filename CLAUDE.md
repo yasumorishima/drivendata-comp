@@ -110,7 +110,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - `pasketti-*/`（On Top of Pasketti、2026-04-06 締切）は過去の作業の跡。仕組み（GPU 学習・提出 zip・自動提出）を流用するときだけ参照する。
 - PC のメモも、開催中のコンペと流用できる仕組みに関係するものだけ集めればよい。
 
-## 現在地（2026-11-23）
+## 現在地（2026-11-29）
 
 - cloud 対応は 10-19〜21 に完了（`Cloud Dispatch`・`Data Cache`・`Fetch Pages`・`Join`・`Submit Prediction`・`Kaggle Run`・`LLM on CPU`）。
   - 10-22 追加：`LLM on CPU` に prep job（入力を data-cache から作り、非公開の `kin-<name>` に置く）、`Cleanup Artifacts`。
@@ -118,6 +118,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - PC からの受け渡しは 10-20 に完了（`notes/LOCAL_INVENTORY.md`）。
   - PC の `Desktop/Kaggle/DrivenData.txt` は Discord の webhook URL（Secret `DISCORD_WEBHOOK_URL`）。Discord 側で消さない。
 - **What's Up Docs：最高 LB 0.2031（2 位、v28）。前の 2 位 0.2021 を抜いた（1 位 0.98 はネットの本物の要旨と見る）。**
+  - 11-29：v31（2 語の構文＝品詞・名詞句・係り受け・文の型、spaCy）は 15 対で −0.0001・p 0.69 で捨てた＝提出なし。11-28 の v30（語ごとの票・idf）も捨てた。2 語モデルに列を足す路線は打ち止め。Check Competitions は 11-23 と同じ 9 件。
   - 11-23（user 指示「1回だけ回しましょう」で Routine を 1 回だけ起動）：週 1 回の統計解析（`notes/whats-up-docs/stats-2026-11-23.md`、評価の作法を初めて適用）。v28 は同じ run の 15 対で取り直して +0.0015・14 勝。失点はモデル側の順位づけ。新しい部品 v29（隣の 2 語の LLM 票）は +0.0004・p 0.14 で保留＝提出なし。
   - 11-14（休止明け 1 日目）：v19 の部品を新しい比べ方（15 対）で測り直したら v21 の上で +0.0015・p 0.0001 → v26 として出して LB 0.2014（+0.0004）。
     失点の切り分け（上限）：候補側とモデル側がほぼ半々。候補を 40→120 文に広げた v28 が 15 対で +0.0011・p 0.021 → LB 0.2031（+0.0017、2 位）。200 文は 120 文と同じ。
@@ -154,13 +155,14 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 
 ## 次の一手
 
-- 🔴 **2026-11-14 午後から休止中。user が「始める」と言うまで再開しない**（11-16 user 指示：「始めるっていうまで停止へ」）。11-23 は user 指示で 1 回だけ回し、また停止に戻した。次の週 1 回の解析は再開後の最初の月曜。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は無効にしてある。再開したら有効に戻し、`whats-up-docs/CLAUDE.md` の「次の一手 0」（v28 の上で、票の無い 2 語を見分ける手がかり）に入る。
-  - Where the Wild Features Are：データ取得と提出の仕組みは 11-24 に作り、1 本出して通ることを確かめた。次は Overview・Data ページの整理・EDA・CV の設計の見直し（CV 0.136 と LB 0.284 の差）。休止中なので、user が頼んだら進める。
+- 🔴 **11-29 から水曜 12-02 まで休止**（11-29 user 指示：「きりのよいところまで進んだら、水曜までストップ」）。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は無効にしてあり、12-02 JST 9:00 の 1 回限りの予約（`trig_01PCFJ2CYF1n6SwV91vFQGxH`）で起きて Routine を有効に戻す。月曜（11-30）の週 1 回の解析は 12-02 にまとめて行う。
+  - 再開したら What's Up Docs は `whats-up-docs/CLAUDE.md` の「次の一手 0」（2 語単位で論文内の順位を直接学ぶ）。Wild Features は音声の埋め込みを数個の主成分にして足す（`notes/wild-features/log.md`）。
+  - 11-14〜11-28 も休止していた（11-28 に再開）。
   - 10-30〜11-13 も休止していた（11-14 に再開）。
 
 
 1. **What's Up Docs（`whats-up-docs/CLAUDE.md` が正本）で毎日 3 本（UTC 0 時で回復）を 1 本ずつ出す。** 新しい部品が無い日は出さない。
-   - 次の部品：失点はモデル側の論文内の順位づけ（11-23 の解析）。LLM の票が無い 2 語（要旨の 2 語の 48%）を見分ける手がかりを探す（隣の票＝v29 は保留）。
+   - 次の部品：失点はモデル側の論文内の順位づけ（11-23 の解析）。票の無い 2 語を列で見分ける線（v29〜v31）は空振り続きなので、2 語単位で論文内の順位を直接学ぶ目的に変える。
    - 要旨 1 本の生成は `requests/llm-cpu.json`（prep 付き）で CPU 20 本・約 3 時間。生成中は Submit Prediction が待たされることがある。
    - 出し方：`requests/submit.json` を push → `Submit Prediction` が点数を `whats-up-docs/results/submissions.md` に追記。
    - 毎日 UTC 0:07（JST 9:07）に Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` がこのセッションを起こす。
