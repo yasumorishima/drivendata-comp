@@ -34,7 +34,7 @@ OBJ = {"dobj", "pobj", "attr", "oprd"}
 
 def depth(t):
     d = 0
-    while t.head is not t and d < 50:
+    while t.head.i != t.i and d < 50:
         t, d = t.head, d + 1
     return d
 
@@ -66,7 +66,7 @@ def syntax(sents):
                 sub.append((w, t))
         for (w1, t1), (w2, t2) in zip(sub, sub[1:]):
             dep = min(depth(t1), depth(t2))
-            f = {"pos": f"{t1.pos_}_{t2.pos_}", "link": float(t1 is t2 or t1.head is t2 or t2.head is t1),
+            f = {"pos": f"{t1.pos_}_{t2.pos_}", "pos1": t1.pos, "pos2": t2.pos, "link": float(t1.i == t2.i or t1.head.i == t2.i or t2.head.i == t1.i),
                  "chunk": float(t1.i in chunk and chunk.get(t1.i) == chunk.get(t2.i)),
                  "subj": float(any(a.dep_ in SUBJ for x in (t1, t2) for a in [x, *x.ancestors])),
                  "obj": float(t1.dep_ in OBJ or t2.dep_ in OBJ), "root": float(t1.dep_ == "ROOT" or t2.dep_ == "ROOT"),
