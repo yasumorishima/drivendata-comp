@@ -104,6 +104,15 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   - **物差しに合わせただけの直しを疑う：** CV が上がっても、ルール違反（テストの分布を使う・1 件ずつ推論していない）や、本番で使えない近道で上がっていないかを、出す前に読み直す。CV は「点が合ったか」しか言わない。
   - **直した内容は規則か検査にして残す：** 踏んだ地雷は CLAUDE.md の規則か、スクリプトの検査（assert・件数の確認）にする。口頭の注意で終わらせない。
 
+## 🔴 作業メモは非公開リポジトリの issue で回す（2026-12-01 user 指示：「コンペの確認メモとかテスト結果、プライベートのレポジトリの issue に入れる／それ見て改善まわす」）
+
+- 置き場：**`yasumorishima/drivendata-private`**（非公開。使い方は同 repo の README）。`gh api repos/yasumorishima/drivendata-private/issues` で読み書きする。
+- 1 つの案 = 1 つの issue。回す前に「何を確かめるか・比べ方」を書く（`experiments.csv` の 1 行と同じ中身）→ `running` → 結果を書き `adopted` / `on-hold` / `rejected` にして決着したら閉じる。
+- 次の一手を決めるときは、まず開いている issue（`idea`・`on-hold`）と閉じた issue（同じ案の重複）を見る。
+- コンペの確認の差分は issue #9 にコメント。週 1 回の解析は `[stats]` の issue を立てる。
+- 正本の分担：数字は `experiments.csv`・`lb.csv`、考察の長文は `notes/`、案と判断の流れは issue、今の要約は CLAUDE.md。
+- 非公開でも配布データの中身（音声・ラベル・論文本文・音声 ID）・ログイン情報・鍵は置かない。
+
 ## 🔴 締切済みのコンペは扱わない（2026-10-19 user 指示：「締切済みはどうでもいい」）
 
 - 開催中のコンペだけを見る。締切済みのコンペの順位の記録・データの回収・続きの作業はしない。提案もしない。
@@ -155,6 +164,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 
 ## 次の一手
 
+- 12-01：作業メモを非公開 `drivendata-private` の issue に移した（#1〜#10）。再開後の案は issue から選ぶ。
 - 🔴 **11-29 から水曜 12-02 まで休止**（11-29 user 指示：「きりのよいところまで進んだら、水曜までストップ」）。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は無効にしてあり、12-02 JST 9:00 の 1 回限りの予約（`trig_01PCFJ2CYF1n6SwV91vFQGxH`）で起きて Routine を有効に戻す。月曜（11-30）の週 1 回の解析は 12-02 にまとめて行う。
   - 再開したら What's Up Docs は `whats-up-docs/CLAUDE.md` の「次の一手 0」（2 語単位で論文内の順位を直接学ぶ）。Wild Features は音声の埋め込みを数個の主成分にして足す（`notes/wild-features/log.md`）。
   - 11-14〜11-28 も休止していた（11-28 に再開）。
