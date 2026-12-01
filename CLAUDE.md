@@ -165,7 +165,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 ## 次の一手
 
 - 12-01：作業メモを非公開 `drivendata-private` の issue に移した（#1〜#10）。再開後の案は issue から選ぶ。
-- 🔴 **11-29 から水曜 12-02 まで休止**（11-29 user 指示：「きりのよいところまで進んだら、水曜までストップ」）。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は無効にしてあり、12-02 JST 9:00 の 1 回限りの予約（`trig_01PCFJ2CYF1n6SwV91vFQGxH`）で起きて Routine を有効に戻す。月曜（11-30）の週 1 回の解析は 12-02 にまとめて行う。
+- 🔴 **11-29 から木曜 12-03 の夜まで休止**（11-29 user 指示：「水曜までストップ」→ 12-01 user 指示：「木曜夜から開始」）。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は無効にしてあり、12-03 JST 21:00 の 1 回限りの予約（`trig_01PCFJ2CYF1n6SwV91vFQGxH`）で起きて Routine を有効に戻す。月曜（11-30）の週 1 回の解析は再開時にまとめて行う（issue #7）。
   - 再開したら What's Up Docs は `whats-up-docs/CLAUDE.md` の「次の一手 0」（2 語単位で論文内の順位を直接学ぶ）。Wild Features は音声の埋め込みを数個の主成分にして足す（`notes/wild-features/log.md`）。
   - 11-14〜11-28 も休止していた（11-28 に再開）。
   - 10-30〜11-13 も休止していた（11-14 に再開）。
