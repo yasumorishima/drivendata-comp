@@ -113,6 +113,12 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - 正本の分担：数字は `experiments.csv`・`lb.csv`、考察の長文は `notes/`、案と判断の流れは issue、今の要約は CLAUDE.md。
 - 非公開でも配布データの中身（音声・ラベル・論文本文・音声 ID）・ログイン情報・鍵は置かない。
 
+## 🔴 賞金のあるコンペだけをやる（2026-12-01 user 指示：「練習コンペはもういい　賞金のみやる」）
+
+- 進めるのは賞金のある開催中コンペだけ（今は **Where the Wild Features Are**）。
+- What's Up Docs（練習・最高 LB 0.2031、2 位）は 12-01 で終了。提出・実験・統計解析はしない。記録（`whats-up-docs/`・`notes/whats-up-docs/`）は残す。
+- 賞金の無いコンペ（SNOMED CT Benchmark・練習コンペ 5 件）も扱わない。Check Competitions では賞金のある新規コンペだけを拾う（参加資格は日本在住で確かめる）。
+
 ## 🔴 締切済みのコンペは扱わない（2026-10-19 user 指示：「締切済みはどうでもいい」）
 
 - 開催中のコンペだけを見る。締切済みのコンペの順位の記録・データの回収・続きの作業はしない。提案もしない。
@@ -164,20 +170,14 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 
 ## 次の一手
 
-- 12-01：作業メモを非公開 `drivendata-private` の issue に移した（#1〜#10）。再開後の案は issue から選ぶ。
-- 🔴 **11-29 から木曜 12-03 の夜まで休止**（11-29 user 指示：「水曜までストップ」→ 12-01 user 指示：「木曜夜から開始」）。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は無効にしてあり、12-03 JST 21:00 の 1 回限りの予約（`trig_01PCFJ2CYF1n6SwV91vFQGxH`）で起きて Routine を有効に戻す。月曜（11-30）の週 1 回の解析は再開時にまとめて行う（issue #7）。
-  - 再開したら What's Up Docs は `whats-up-docs/CLAUDE.md` の「次の一手 0」（2 語単位で論文内の順位を直接学ぶ）。Wild Features は音声の埋め込みを数個の主成分にして足す（`notes/wild-features/log.md`）。
-  - 11-14〜11-28 も休止していた（11-28 に再開）。
-  - 10-30〜11-13 も休止していた（11-14 に再開）。
+- 🔴 **12-01：方針変更で Wild Features だけを進める**（上の節）。非公開 issue の WUD（#1・#2）と SNOMED（#6）は中止で閉じた。
+- 🔴 **11-29 から木曜 12-03 の夜まで休止**（11-29 user 指示：「水曜までストップ」→ 12-01 user 指示：「木曜夜から開始」）。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn`（Wild Features 向けに書き換え済み）は無効にしてあり、12-03 JST 21:00 の 1 回限りの予約（`trig_01PCFJ2CYF1n6SwV91vFQGxH`）で起きて有効に戻す。
 
-
-1. **What's Up Docs（`whats-up-docs/CLAUDE.md` が正本）で毎日 3 本（UTC 0 時で回復）を 1 本ずつ出す。** 新しい部品が無い日は出さない。
-   - 次の部品：失点はモデル側の論文内の順位づけ（11-23 の解析）。票の無い 2 語を列で見分ける線（v29〜v31）は空振り続きなので、2 語単位で論文内の順位を直接学ぶ目的に変える。
-   - 要旨 1 本の生成は `requests/llm-cpu.json`（prep 付き）で CPU 20 本・約 3 時間。生成中は Submit Prediction が待たされることがある。
-   - 出し方：`requests/submit.json` を push → `Submit Prediction` が点数を `whats-up-docs/results/submissions.md` に追記。
-   - 毎日 UTC 0:07（JST 9:07）に Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` がこのセッションを起こす。
-2. SNOMED CT Benchmark：データは PhysioNet の資格審査（CITI 研修など）が要る。user に頼むかは What's Up Docs が軌道に乗ってから決める。
-3. この branch を master に入れる（新しいセッションと PC が branch の切り替えなしで使えるように）。
+1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
+   - まず週 1 回の統計解析（issue #7、v0〜v2 の 15 対・CV と LB の関係）。
+   - 次の部品：音声の埋め込みを数個の主成分にして足す（issue #3、商用可のライセンスを先に確認）。保留の v2 文の復唱の書き起こし（#4）、書き起こしの細かい形（#5）。
+   - 出す条件（p<0.10 かつ上積み）を満たした版だけを `requests/submit.json`（`base_url` 付き）で 1 本ずつ出す。`requests/submit.json` は今 v0 の中身なので、出す前に書き換える。
+2. この branch を master に入れる（issue #8、user の了承待ち）。
 
 ## commit のルール
 
