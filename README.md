@@ -2,6 +2,8 @@
 
 [DrivenData](https://www.drivendata.org/) competition pipeline — automated training, packaging, and submission.
 
+> 🔒 **[drivendata-private](https://github.com/yasumorishima/drivendata-private/issues)** — 作業メモ・実験の判断（issue）。メンテナ用の非公開リポジトリです。
+
 ---
 
 ## Current Competition: On Top of Pasketti
