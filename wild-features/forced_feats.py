@@ -7,7 +7,7 @@ Whisper base.en (MIT weights, transformers, CPU). For each clip on its own:
   f_rank   rank of the expected word among those candidates (0 = best), divided by the number of candidates
 The score of a clip depends only on that clip and its expected word (no test statistics, no other clips).
 Words and transcripts are not written anywhere; the output keeps filename + the four numbers.
-  python wild-features/forced_feats.py <audio_dir> <clip_metadata.csv> <train_clip_metadata.csv> <out.parquet> [limit]
+  [SHARD=k/n THREADS=t] python wild-features/forced_feats.py <audio_dir> <clip_metadata.csv> <train_clip_metadata.csv> <out.parquet> [limit]
 """
 import os
 import sys
@@ -28,21 +28,24 @@ def word_ids(tok, w):
 
 
 def seq_logprobs(model, enc, prompt, cands):
-    """Mean log-prob per token of each candidate token list after `prompt`, for one encoded clip."""
-    L = max(len(c) for c in cands)
-    pad = model.config.pad_token_id if model.config.pad_token_id is not None else 0
-    ids = torch.full((len(cands), len(prompt) + L), pad, dtype=torch.long)
-    mask = torch.zeros_like(ids, dtype=torch.bool)
-    for i, c in enumerate(cands):
-        ids[i, :len(prompt)] = torch.tensor(prompt)
-        ids[i, len(prompt):len(prompt) + len(c)] = torch.tensor(c)
-        mask[i, len(prompt):len(prompt) + len(c)] = True
+    """Mean log-prob per token of each candidate token list after `prompt`, for one encoded clip.
+    The prompt (and the cross-attention keys/values over the audio) is run once and shared by all candidates."""
     with torch.no_grad():
-        out = model.model.decoder(input_ids=ids, encoder_hidden_states=enc.expand(len(cands), -1, -1))
-        lp = torch.log_softmax(model.proj_out(out.last_hidden_state), -1)
-    tgt = ids[:, 1:]
-    tok_lp = lp[:, :-1].gather(-1, tgt.unsqueeze(-1)).squeeze(-1) * mask[:, 1:]
-    return (tok_lp.sum(1) / mask[:, 1:].sum(1)).numpy()
+        out = model.model.decoder(input_ids=torch.tensor([prompt]), encoder_hidden_states=enc, use_cache=True)
+        first = torch.log_softmax(model.proj_out(out.last_hidden_state[:, -1]), -1)[0]
+        cache = out.past_key_values
+        n, L = len(cands), max(len(c) for c in cands)
+        cache.batch_repeat_interleave(n)
+        ids = torch.zeros((n, L), dtype=torch.long)
+        mask = torch.zeros((n, L), dtype=torch.bool)
+        for i, c in enumerate(cands):
+            ids[i, :len(c)] = torch.tensor(c)
+            mask[i, :len(c)] = True
+        rest = model.model.decoder(input_ids=ids, encoder_hidden_states=enc.expand(n, -1, -1), past_key_values=cache,
+                                   use_cache=True).last_hidden_state
+        lp = torch.log_softmax(model.proj_out(rest), -1)
+    tok_lp = torch.cat([first[ids[:, :1]], lp[:, :-1].gather(-1, ids[:, 1:].unsqueeze(-1)).squeeze(-1)], 1) * mask
+    return (tok_lp.sum(1) / mask.sum(1)).numpy()
 
 
 def main():
@@ -59,6 +62,8 @@ def main():
     c = c[c.task.isin(TASKS)]
     if limit:
         c = c.sample(limit, random_state=0)
+    k, n = map(int, os.environ.get("SHARD", "0/1").split("/"))  # run part k of n (split by row order)
+    c = c.iloc[k::n]
     rows, bad, t0 = [], 0, time.time()
     for k, (f, t, e) in enumerate(zip(c.filename, c.task, c.expected_text)):
         r = {"filename": f}
