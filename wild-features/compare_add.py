@@ -45,6 +45,9 @@ def main():
     arms = {"base": f0, "all4": fa,
             "blend2": f0.join(g[[c for c in g.columns if c.endswith("blending")]]),
             "del2": f0.join(g[[c for c in g.columns if c.endswith("deletion")]])}
+    keep = os.environ.get("ARMS")  # e.g. "base,del2"
+    if keep:
+        arms = {k: v for k, v in arms.items() if k in keep.split(",")}
     r = {k: [] for k in arms}
     for seed in C.SEEDS:
         for a, b in KFold(5, shuffle=True, random_state=seed).split(np.zeros(len(y))):
@@ -56,19 +59,20 @@ def main():
         print(f"{k}: mean R2 {r[k].mean():.4f}")
     for k in arms:
         if k != "base":
-            C.summarize(k, r[k] - r["base"])
+            C.summarize(k + " vs base |", r[k] - r["base"])
             print("  pairs", " ".join(f"{x:+.3f}" for x in r[k] - r["base"]))
     sch = pd.read_csv(d + "train_student_metadata.csv").set_index("subject_id").school_id.reindex(f0.index)
-    for k in ("base", "all4"):
+    two = [k for k in arms if k != "base"][:1]
+    for k in ["base"] + two:
         oof = np.zeros(len(y))
         for a, b in GroupKFold(5).split(f0, y, sch):
             oof[b] = v3(arms[k].iloc[a], y.iloc[a], arms[k].iloc[b])
         print(f"school-grouped {k} R2 {r2_score(y, oof):.4f}")
     ins = pd.read_csv(d + "train_student_metadata.csv").set_index("subject_id").instrument.reindex(f0.index)
-    print("by instrument (one seed-0 OOF):")
-    for k in ("base", "all4"):
+    print(f"by instrument (one seed-{C.SEEDS[0]} OOF):")
+    for k in ["base"] + two:
         oof = np.zeros(len(y))
-        for a, b in KFold(5, shuffle=True, random_state=0).split(np.zeros(len(y))):
+        for a, b in KFold(5, shuffle=True, random_state=C.SEEDS[0]).split(np.zeros(len(y))):
             oof[b] = v3(arms[k].iloc[a], y.iloc[a], arms[k].iloc[b])
         print(" ", k, {i: round(r2_score(y[ins == i], oof[(ins == i).to_numpy()]), 4) for i in ins.unique()})
 
