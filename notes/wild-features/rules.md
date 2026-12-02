@@ -21,6 +21,11 @@
 ## 入賞したら
 
 - MIT ライセンスでコードを公開する（上位 4 チームはコードの再現も要る）。
+- **TabPFN v2 を使った版（v3 以降）を公開するとき**（Prior Labs License 1.1 の第 10 条、12-02 に LICENSE.txt を読んで確認）：
+  - ライセンスの写し（TabPFN-v2-reg の LICENSE.txt）を添える。
+  - README・write-up に「Built with PriorLabs-TabPFN」を目立つように書く。
+  - 公開するモデルの名前は「TabPFN」で始める。
+  - 内部の検証だけなら表示は要らない。重みは Apache-2.0 系で商用可（3.5・3・2.6・2.5 の重みは非商用なので使わない。TabPFN-4 は API のみでデータを外に出すので使わない）。
 - 賞金は write-up の審査で決まる（上位 15 位以内が条件）。
 
 ## 確かめること
