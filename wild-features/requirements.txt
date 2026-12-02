@@ -2,3 +2,4 @@ scikit-learn
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
 tabpfn==2.0.9
+pyarrow
