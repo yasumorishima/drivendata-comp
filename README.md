@@ -6,7 +6,35 @@
 
 ---
 
-## Current Competition: On Top of Pasketti
+## Current Competition: Where the Wild Features Are
+
+**K-12 AI Infrastructure Platform** — $50,000 prize pool, submissions until 2027-01-19, metric **R²**
+
+Predict a kindergartener's end-of-year reading score from the audio of their reading assessment (one row per student, many short clips per student).
+
+### Approach (Wild Features)
+
+| Version | What changed | CV R² (15 folds) | LB |
+|---|---|---|---|
+| v0 | Table features only, Ridge | 0.186 | 0.2836 |
+| v3 | Average of Ridge and **TabPFN v2** regressor (same v0 columns) | 0.214 (+0.028 vs v0, p<0.0001, 15/15) | 0.3336 |
+| v4 | v3 + 2 columns from **forced decoding** of the deletion task (Whisper base.en) | ≈0.226 (+0.013 vs v3 on unused seeds, p 0.0005, 13/15) | **0.3403** |
+
+- **Evaluation:** 5-fold × 3 seeds = 15 paired folds; ship only if the one-sided paired test gives p < 0.10 with a gain. The best of a sweep is re-run on unused seeds before shipping. A school-grouped CV is reported alongside.
+- **Forced decoding** (`wild-features/forced_feats.py`): for each one-word answer, Whisper scores the *expected* word instead of transcribing it. The scores are the expected word's log-probability, the gap to Whisper's own greedy reading, and its posterior/rank among the task's word list. Every clip is scored on its own. Runs on 20 CPU runners (`Audio on CPU`).
+- **Rules kept:** each test student is predicted independently (TabPFN predicts one row per call, verified equal to batch prediction). No test-distribution statistics, no pseudo-labels, commercial-use licences only. Neither the repo nor the public Actions logs contain any data.
+- Tried and rejected: LightGBM (541 rows — below Ridge), transcription columns on top of TabPFN, blending-task forced scores, acoustic pause/voice features.
+
+> **Built with PriorLabs-TabPFN** — v3 and later use the TabPFN v2 regressor weights (`tabpfn==2.0.9`, Prior Labs License 1.1).
+
+Experiment log: `notes/wild-features/log.md`; statistics: `notes/wild-features/stats-*.md`.
+
+### Past: What's Up, Docs? (practice, ended 2026-12-01)
+
+Extractive summarization of papers. Best LB 0.2031 (2nd) with LLM-written zero-shot summaries used to pick body sentences + a bigram probability model (`whats-up-docs/`).
+
+<details>
+<summary>Past: On Top of Pasketti (closed 2026-04-06)</summary>
 
 **Children's Speech Recognition Challenge** — $120,000 prize pool, deadline 2026-04-06
 
@@ -21,7 +49,7 @@ Children's speech differs significantly from adult speech (pronunciation errors,
 | Data | 1.4 GB audio | 17.3 GB audio + noise |
 | Submission | Code (ZIP, Docker, GPU) | Code (ZIP, Docker, GPU) |
 
-### Approach
+#### Approach
 
 **Phonetic Track (Kaggle GPU / Colab T4 training)**
 - Base model: `facebook/wav2vec2-base` with CTC head
@@ -49,6 +77,8 @@ Children's speech differs significantly from adult speech (pronunciation errors,
 - Baseline: pretrained model export without fine-tuning (WER ~0.164)
 - Noise augmentation using provided classroom noise samples (planned)
 
+</details>
+
 ---
 
 ## Pipeline Overview
@@ -74,6 +104,12 @@ Download Data (Playwright) → Kaggle GPU Train → Release → Package ZIP 自�
 | **DrivenData GPU Train (Kaggle)** | Code submission: Kaggle P100 train → Release (`contents: write`) | `workflow_dispatch` |
 | **DrivenData TPU Train (Kaggle)** | Code submission: Kaggle TPU v3-8 train → Release | `workflow_dispatch` |
 | **Package DrivenData Submission** | Code submission: Release model + main.py → ZIP | `workflow_dispatch` |
+| **Cloud Dispatch** | Starts an allowed workflow from a cloud session | push `requests/dispatch.json` |
+| **Data Cache** | Logs in, downloads competition data into a private draft release | push `requests/data-cache.json` |
+| **Fetch Pages** | Reads logged-in competition pages for a cloud session | push `requests/pages.json` |
+| **Join Competition** / **Submit Prediction** | Joins / submits a CSV (DrivenData or K-12 platform via `base_url`) | push `requests/join.json` / `requests/submit.json` |
+| **Audio on CPU** | Scores audio on 20 CPU runners; output to the private data cache | push `requests/audio-cpu.json` |
+| **LLM on CPU** / **TF on CPU** / **Kaggle Run** | LLM inference on CPU, CPU training, Kaggle GPU/TPU kernels | push a request file |
 
 ## Quick Start
 
@@ -175,6 +211,11 @@ drivendata-comp/
 │   ├── main.py               # Inference script (DrivenData runtime)
 │   ├── generate_notebook.py  # Embeds train.py into Kaggle notebook
 │   └── kernel-metadata.json
+├── wild-features/            # Where the Wild Features Are (v0-v4, compare.py, forced_feats.py)
+├── whats-up-docs/            # What's Up, Docs? (practice, ended)
+├── requests/                 # Request files that trigger workflows from a cloud session
+├── tools/                    # cloud_setup.sh / local_push.sh (private data cache)
+├── notes/                    # Experiment logs and statistics per competition
 ├── scripts/                  # Utility scripts
 └── DRIVENDATA_MEMO.md        # Internal operation notes
 ```
@@ -200,8 +241,9 @@ drivendata-comp/
 - [x] Phonetic wav2vec2-base CTC — Kaggle GPU学習完了 (v5, 5ep, Release `phonetic-model-v5`)
 - [x] Phonetic Track first submission — Playwright自動提出完了、**63/65位**（wav2vec2-base 5ep baseline）
 - [x] Word Track baseline — Parakeet TDT export-only実行中 (Release → Package → 自動提出)
-- [ ] Phonetic improvements: data augmentation, pyctcdecode LM
-- [ ] Word Track: adapter fine-tuning with noise augmentation
+- [x] Cloud-session pipeline: request files → Actions (data cache, pages, join, submit, CPU/GPU runs)
+- [x] Wild Features: v0 → v3 (TabPFN v2) → v4 (forced decoding), LB 0.2836 → 0.3403
+- [ ] Wild Features: phoneme-level scores for deletion, forced decoding for sentence repetition, audio embeddings
 
 ## Profile
 
