@@ -1,0 +1,61 @@
+name: Audio on CPU
+
+# 音声 1 本ずつの特徴（Whisper の強制入力の点など）を Actions の CPU ランナー 20 本に分けて取る。
+# 起動: requests/audio-cpu.json を push。
+#   {"memo": "...", "data": "wild-features", "script": "wild-features/forced_feats.py", "out_name": "forced-v1",
+#    "splits": "train test"}
+#   script は `SHARD=k/20 python <script> <audio_dir> <split>_clip_metadata.csv train_clip_metadata.csv <out.parquet>`。
+# 出力: data-cache の kout-<out_name>-s<k>__<split>.parquet（非公開の下書きリリース）。
+# 🔴 公開 repo：音声 ID を含む出力を artifact に置かない・ログに出さない（件数だけ）。
+
+on:
+  push:
+    paths:
+      - 'requests/audio-cpu.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: audio-cpu
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet transformers soundfile pandas pyarrow numpy
+      - name: Data
+        run: |
+          set -euo pipefail
+          DD_REPO="${{ github.repository }}" DD_ENV="$RUNNER_TEMP/env" bash tools/cloud_setup.sh "$(jq -r .data requests/audio-cpu.json)" > /dev/null
+          d="$RUNNER_TEMP/env/data/$(jq -r .data requests/audio-cpu.json)"
+          mkdir -p "$RUNNER_TEMP/audio"
+          for s in $(jq -r .splits requests/audio-cpu.json); do tar xf "$d/${s}_audio.tar" -C "$RUNNER_TEMP/audio"; done
+          echo "audio files: $(find "$RUNNER_TEMP/audio" -type f | wc -l)"
+      - name: Features
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/env/data/$(jq -r .data requests/audio-cpu.json)"
+          mkdir -p out
+          for s in $(jq -r .splits requests/audio-cpu.json); do
+            SHARD=${{ matrix.shard }}/20 THREADS=4 python "$(jq -r .script requests/audio-cpu.json)" "$RUNNER_TEMP/audio/${s}_audio" \
+              "$d/${s}_clip_metadata.csv" "$d/train_clip_metadata.csv" "out/$s.parquet" 2>&1 | grep -E "^[0-9]+/|^done" || true
+            test -f "out/$s.parquet"
+          done
+      - name: Hand over (private draft release)
+        run: DD_REPO="${{ github.repository }}" bash tools/local_push.sh "kout-$(jq -r .out_name requests/audio-cpu.json)-s${{ matrix.shard }}" out > /dev/null
