@@ -176,12 +176,13 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 ## 次の一手
 
 - 🔴 **12-01：方針変更で Wild Features だけを進める**（上の節）。非公開 issue の WUD（#1・#2）と SNOMED（#6）は中止で閉じた。
-- 🔴 **11-29 から木曜 12-03 の夜まで休止**（11-29 user 指示：「水曜までストップ」→ 12-01 user 指示：「木曜夜から開始」）。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn`（Wild Features 向けに書き換え済み）は無効にしてあり、12-03 JST 21:00 の 1 回限りの予約（`trig_01PCFJ2CYF1n6SwV91vFQGxH`）で起きて有効に戻す。
+- 休止（11-29〜）は 12-02 に user 指示「はじめたい」で終えた。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は有効。
 
 1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
    - 12-02 に #7（週次解析）と #12（TabPFN v2、v3 として LB 0.3336）は済んだ。比べる道具は `wild-features/compare.py`。
-   - 次の部品（何もしない腕は v3）：**1 語の課題（blending・deletion）を「正答の語へのそろい具合」で測る**（issue #11：Whisper に正答の語を強制入力した対数確率、音素 CTC のスコア。0/1 の採点より細かい惜しさを取る）。並べて **表のモデルを TabPFN の公開の重みに替える・混ぜる**（issue #12：train 541 人の小さい表は TabPFN 系の得意域。使えるのは **TabPFN v2 だけ**：Apache-2.0 系で、受賞時に「Built with PriorLabs-TabPFN」の表記が要る。3.5・3・2.6・2.5 の重みは非商用ライセンスなので使わない。TabPFN-4 は API だけなので使わない。541 行は CPU で回せる）。その次に音声の埋め込みを数個の主成分にして足す（issue #3、商用可のライセンスを先に確認）。保留の v2 文の復唱の書き起こし（#4）、書き起こしの細かい形（#5）。
-   - 出す条件（p<0.10 かつ上積み）を満たした版だけを `requests/submit.json`（`base_url` 付き）で 1 本ずつ出す。`requests/submit.json` は今 v0 の中身なので、出す前に書き換える。
+   - 次の部品（何もしない腕は v3）：**#11 1 語の課題（blending・deletion）を正答の語への強制入力で測る**。train の点付けが済んだら、v3 ＋ 4 列（課題別の `f_post`・`f_gap` の平均）を `compare.py` の形で 15 対で比べる。効けば test も点付けして出す。
+   - その次に音声の埋め込みを数個の主成分にして足す（issue #3、商用可のライセンスを先に確認）。書き起こしの細かい形（#5）は TabPFN の上で #4 が効かなかったので後回し。
+   - 出す条件（p<0.10 かつ上積み）を満たした版だけを `requests/submit.json`（`base_url` 付き）で 1 本ずつ出す。`requests/submit.json` は今 v3 の中身。
 2. この branch を master に入れる（issue #8、user の了承待ち）。
 
 ## commit のルール
