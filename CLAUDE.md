@@ -131,7 +131,9 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - **Wild Features v3（Ridge と TabPFN v2 の平均）：15 対で +0.028（p<0.0001、15/15）、学校で分けた CV 0.136→0.149、LB 0.3336（+0.050、94 位）。** 何もしない腕は今後 v3。
   - 週 1 回の解析は `notes/wild-features/stats-2026-12-02.md`（issue #7 は閉じた）。書き起こしの列（#4）は TabPFN の上で効かない。
   - TabPFN v2 の表示の条項（公開時に「Built with PriorLabs-TabPFN」など）は `notes/wild-features/rules.md`。`tabpfn==2.0.9` に固定（新しい版の重みは非商用）。
-  - #11（1 語の課題を Whisper の強制入力で測る、`forced_feats.py`）：train の点付けを 12-02 に開始（出力は `~/drivendata-env/feat/train_forced_{0,1}.parquet`、ログは `~/drivendata-env/work/forced_train_*.log`）。
+  - **v4 = v3 ＋ deletion の強制入力の 2 列（#11）：v3 比 +0.0128（使っていない seed 3〜5、p 0.0005、13/15）、学校で分けた CV 0.162、LB 0.3403（90 位）。** 何もしない腕は今後 v4。blending の列は効かない。
+  - 点付けは **`Audio on CPU`**（`.github/workflows/audio-cpu.yml`、CPU 20 本、出力は非公開 data-cache の `kout-forced-v1-s*`）。🔴 手元のコンテナは待ちの間に回収されるので、30 分を超える計算は Actions に回す。
+  - LightGBM（#13）は 541 行で Ridge にも届かず捨てた（単体 0.169、Ridge との平均は v3 比 −0.006）。
 - cloud 対応は 10-19〜21 に完了（`Cloud Dispatch`・`Data Cache`・`Fetch Pages`・`Join`・`Submit Prediction`・`Kaggle Run`・`LLM on CPU`）。
   - 10-22 追加：`LLM on CPU` に prep job（入力を data-cache から作り、非公開の `kin-<name>` に置く）、`Cleanup Artifacts`。
   - 🔴 **公開 repo の Actions artifact は誰でも落とせる**。論文の文を artifact に置かない（10-22 に一度置いてしまい、消す依頼を出した）。
@@ -179,10 +181,10 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - 休止（11-29〜）は 12-02 に user 指示「はじめたい」で終えた。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は有効。
 
 1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
-   - 12-02 に #7（週次解析）と #12（TabPFN v2、v3 として LB 0.3336）は済んだ。比べる道具は `wild-features/compare.py`。
-   - 次の部品（何もしない腕は v3）：**#11 1 語の課題（blending・deletion）を正答の語への強制入力で測る**。train の点付けが済んだら、v3 ＋ 4 列（課題別の `f_post`・`f_gap` の平均）を `compare.py` の形で 15 対で比べる。効けば test も点付けして出す。
+   - 12-02 に #7（週次解析）・#12（TabPFN v2、v3 LB 0.3336）・#11（deletion の強制入力、v4 LB 0.3403）・#13（LightGBM、捨てた）は済んだ。比べる道具は `wild-features/compare.py`・`compare_add.py`。
+   - 次の部品（何もしない腕は v4）：deletion の点の細かい形（音素 CTC で正答の語の音素ごとの合い方、#11 の案の 2 つ目）、文の復唱にも強制入力（正答の文を強制入力した対数確率）。
    - その次に音声の埋め込みを数個の主成分にして足す（issue #3、商用可のライセンスを先に確認）。書き起こしの細かい形（#5）は TabPFN の上で #4 が効かなかったので後回し。
-   - 出す条件（p<0.10 かつ上積み）を満たした版だけを `requests/submit.json`（`base_url` 付き）で 1 本ずつ出す。`requests/submit.json` は今 v3 の中身。
+   - 出す条件（p<0.10 かつ上積み）を満たした版だけを `requests/submit.json`（`base_url` 付き）で 1 本ずつ出す。`requests/submit.json` は今 v4 の中身（1 日 3 本、12-02 は残り 1）。
 2. この branch を master に入れる（issue #8、user の了承待ち）。
 
 ## commit のルール
