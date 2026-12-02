@@ -1,4 +1,4 @@
-{"memo": "Wild Features v3：v0 の列で Ridge と TabPFN v2 の平均。15 対で +0.028（p<0.0001、15/15）、学校で分けた CV 0.136→0.149",
- "comp": "/competitions/4/literacy-speech-modeling/", "data": "wild-features",
- "script": "wild-features/v3.py",
+{"memo": "Wild Features v4：v3 ＋ deletion の強制入力の 2 列（f_post・f_gap の平均）。v3 比 +0.0128（使っていない seed 3〜5、p 0.0005、13/15）、学校で分けた CV 0.149→0.162",
+ "comp": "/competitions/4/literacy-speech-modeling/", "data": "wild-features kout-forced-v1-s0 kout-forced-v1-s1 kout-forced-v1-s2 kout-forced-v1-s3 kout-forced-v1-s4 kout-forced-v1-s5 kout-forced-v1-s6 kout-forced-v1-s7 kout-forced-v1-s8 kout-forced-v1-s9 kout-forced-v1-s10 kout-forced-v1-s11 kout-forced-v1-s12 kout-forced-v1-s13 kout-forced-v1-s14 kout-forced-v1-s15 kout-forced-v1-s16 kout-forced-v1-s17 kout-forced-v1-s18 kout-forced-v1-s19",
+ "script": "wild-features/v4.py",
  "base_url": "https://platform.k12-ai-infrastructure.org"}
