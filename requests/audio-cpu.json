@@ -1,2 +1,2 @@
-{"memo": "Wild Features #11：1 語の課題（blending・deletion）を Whisper base.en の強制入力で点付け（train・test）",
- "data": "wild-features", "script": "wild-features/forced_feats.py", "out_name": "forced-v1", "splits": "train test"}
+{"memo": "Wild Features #14：文の復唱を Whisper base.en の強制入力で点付け（train・test）",
+ "data": "wild-features", "script": "wild-features/forced_sent.py", "out_name": "forced-sent-v1", "splits": "train test"}
