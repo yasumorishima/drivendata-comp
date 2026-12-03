@@ -2,7 +2,7 @@
 
 Usage: DRIVENDATA_EMAIL=... DRIVENDATA_PASSWORD=... python scripts/fetch_pages.py <out_dir> <url> [...]
 Each page is saved as <slug>.txt (visible text) and <slug>.links.txt (href + link text).
-Paths like /competitions/306/... are resolved against https://www.drivendata.org.
+Paths like /competitions/306/... are resolved against DD_BASE_URL (default https://www.drivendata.org).
 Login is skipped when no credentials are set (public pages only).
 """
 
@@ -13,7 +13,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-BASE = "https://www.drivendata.org"
+BASE = os.environ.get("DD_BASE_URL", "https://www.drivendata.org").rstrip("/")
+# DD_QUIET=1: print no page names, URLs or errors (the repo is public, so Actions logs are public).
+QUIET = os.environ.get("DD_QUIET") == "1"
 
 
 def slug(url: str) -> str:
@@ -44,7 +46,7 @@ def main():
                     ct = r.headers.get("content-type", "")
                     ext = ".pdf" if "pdf" in ct else ".html" if "html" in ct else ".bin"
                     (out / f"{slug(url)}{ext}").write_bytes(r.body())
-                    print(f"saved {slug(url)}{ext} ({ct}, {len(r.body())} bytes)")
+                    print("saved a document" if QUIET else f"saved {slug(url)}{ext} ({ct}, {len(r.body())} bytes)")
                     if "html" not in ct:
                         continue
                 page.goto(url, timeout=60000)
@@ -57,9 +59,9 @@ def main():
                 name = slug(url)
                 (out / f"{name}.txt").write_text(f"URL: {url}\nFINAL: {page.url}\n\n{text}", encoding="utf-8")
                 (out / f"{name}.links.txt").write_text("\n".join(links), encoding="utf-8")
-                print(f"saved {name} ({len(text)} chars)")
+                print("saved a page" if QUIET else f"saved {name} ({len(text)} chars)")
             except Exception as e:  # keep going for the other pages
-                print(f"FAILED {url}: {e}")
+                print("FAILED a page" if QUIET else f"FAILED {url}: {e}")
         browser.close()
 
 

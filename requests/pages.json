@@ -1,2 +1,2 @@
-{"memo": "11-23 新しいコンペ Where the Wild Features Are の参加資格を確かめる（まず一覧から URL を取る）",
- "urls": ["https://www.drivendata.org/competitions/"]}
+{"memo": "12-03 Wild Features の LB（15 位の点・1 位の点・参加数）を読む", "base_url": "https://platform.k12-ai-infrastructure.org",
+ "urls": ["/competitions/4/literacy-speech-modeling/leaderboard/"]}
