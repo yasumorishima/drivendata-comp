@@ -93,6 +93,10 @@ jobs:
           rank = re.search(r"Current rank\s*\n\s*(\S+)", t)
           rows = re.findall(r"\n([0-9]\.[0-9]{3,})\s", t)
           print(f"latest {rows[0] if rows else '?'} / best {best.group(1) if best else '?'} / rank {rank.group(1) if rank else '?'} / left {left.group(1) + '/' + left.group(2) if left else '?'}")
+          lb = open("out/leaderboard.txt", encoding="utf-8").read() if __import__("os").path.exists("out/leaderboard.txt") else ""
+          b = re.split(r"\n#(\d+)\s*\n", lb)
+          sc = {int(b[i]): m.group(1) for i in range(1, len(b), 2) if (m := re.search(r"\t(-?\d+\.\d+)\t", b[i + 1]))}
+          print(f"/ LB #1 {sc.get(1, '?')} / #15 {sc.get(15, '?')}", end="")
           PY
           )
           echo "rc=${{ steps.sub.outputs.rc }} $res"

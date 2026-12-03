@@ -4,7 +4,8 @@ Usage: DRIVENDATA_EMAIL=... DRIVENDATA_PASSWORD=... \
        python scripts/submit_csv.py <comp_path> <file> <description> <out_dir>
   comp_path like /competitions/297/whats-up-docs/
 Writes screenshots/text of each step to <out_dir>, and <out_dir>/result.txt with the
-submissions page text after scoring (best score, submissions left today, the table).
+submissions page text after scoring (best score, submissions left today, the table),
+and <out_dir>/leaderboard.txt with the leaderboard page text.
 Exit 2 when no submission is left today (nothing is uploaded).
 """
 
@@ -85,6 +86,12 @@ def main():
             time.sleep(20)
         snap(page, out, "5_scored")
         (out / "result.txt").write_text(text, encoding="utf-8")
+        try:  # leaderboard text (scores of #1 and #15 = the prize line go into the record)
+            page.goto(BASE + comp + "leaderboard/")
+            page.wait_for_load_state("networkidle")
+            (out / "leaderboard.txt").write_text(page.inner_text("body"), encoding="utf-8")
+        except Exception:
+            print("leaderboard: not read")
 
 
 if __name__ == "__main__":
