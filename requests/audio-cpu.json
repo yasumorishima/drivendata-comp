@@ -1,2 +1,2 @@
-{"memo": "Wild Features #14：文の復唱を Whisper base.en の強制入力で点付け（train・test）",
- "data": "wild-features", "script": "wild-features/forced_sent.py", "out_name": "forced-sent-v1", "splits": "train test"}
+{"memo": "Wild Features #3：クリップごとの Whisper base.en エンコーダーの埋め込み（train・test）",
+ "data": "wild-features", "script": "wild-features/clip_emb.py", "out_name": "emb-v1", "splits": "train test"}
