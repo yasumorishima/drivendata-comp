@@ -105,6 +105,8 @@ def main():
     r = {k: np.array(v) for k, v in r.items()}
     for k in arms:
         print(f"{k}: mean R2 {r[k].mean():.4f}")
+        if os.environ.get("PRINT_R2"):
+            print(f"R2 {k} seeds {','.join(map(str, C.SEEDS))} " + " ".join(f"{x:.5f}" for x in r[k]))
     for k in arms:
         if k != "base":
             C.summarize(k + " vs base |", r[k] - r["base"])

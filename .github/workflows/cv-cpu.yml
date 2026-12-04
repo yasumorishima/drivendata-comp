@@ -1,0 +1,87 @@
+name: CV on CPU
+
+# 比べる道具（compare_*.py）を Actions の CPU で seed ごとに並べて回す（手元のコンテナは待ちの間に回収されるため）。
+# 起動: requests/cv-cpu.json を push。
+#   {"memo": "...", "data": "wild-features", "script": "wild-features/compare_clip.py",
+#    "feats": {"forced": "kout-forced-v1", "emb": "kout-emb-v1"},   # 20 分割の出力を feat/<名前>/{train,test}.parquet に結合
+#    "args": "forced emb",                                           # data の後ろに渡す feat の名前（順番どおり）
+#    "seeds": "0 1 2", "env": {"ARMS": "base,clip3,pca8"}, "segments": true}
+# seed ごとに 1 ジョブ（SEEDS=<s>、PRINT_R2=1）。segments=true なら SEGMENTS=1 のジョブを 1 本足す。
+# 🔴 公開 repo：ログに出すのは集計値（fold ごとの R²・相関・平均）だけ。データの中身・ファイル名は出さない。
+
+on:
+  push:
+    paths:
+      - 'requests/cv-cpu.json'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cv-cpu
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: ['0', '1', '2', '3', '4', '5', 'seg']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plan
+        run: |
+          set -euo pipefail
+          want=$(jq -r '.seeds' requests/cv-cpu.json)
+          seg=$(jq -r '.segments // false' requests/cv-cpu.json)
+          run=0
+          if [ "${{ matrix.seed }}" = seg ]; then [ "$seg" = true ] && run=1
+          else for s in $want; do [ "$s" = "${{ matrix.seed }}" ] && run=1; done; fi
+          echo "RUN=$run" >> "$GITHUB_ENV"
+          echo "run=$run"
+      - uses: actions/setup-python@v5
+        if: env.RUN == '1'
+        with:
+          python-version: '3.12'
+      - name: Install
+        if: env.RUN == '1'
+        run: |
+          req="$(dirname "$(jq -r .script requests/cv-cpu.json)")/requirements.txt"
+          pip install --quiet pandas pyarrow numpy scipy scikit-learn
+          [ -f "$req" ] && pip install --quiet -r "$req"
+      - name: Data
+        if: env.RUN == '1'
+        run: |
+          set -euo pipefail
+          names="$(jq -r .data requests/cv-cpu.json)"
+          for f in $(jq -r '.feats // {} | to_entries[] | .value' requests/cv-cpu.json); do
+            for k in $(seq 0 19); do names="$names $f-s$k"; done
+          done
+          DD_REPO="${{ github.repository }}" DD_ENV="$RUNNER_TEMP/env" bash tools/cloud_setup.sh $names > /dev/null 2>&1
+          python - <<'PY'
+          import glob, json, os
+          import pandas as pd
+          env = os.environ["RUNNER_TEMP"] + "/env"
+          for name, pre in json.load(open("requests/cv-cpu.json")).get("feats", {}).items():
+              os.makedirs(f"{env}/feat/{name}", exist_ok=True)
+              for part in ("train", "test"):
+                  fs = sorted(glob.glob(f"{env}/data/{pre}-s*/{part}.parquet"))
+                  assert len(fs) == 20, f"{name} {part}: {len(fs)} shards"
+                  pd.concat([pd.read_parquet(f) for f in fs]).to_parquet(f"{env}/feat/{name}/{part}.parquet")
+              print(f"merged {name}")
+          PY
+      - name: CV
+        if: env.RUN == '1'
+        run: |
+          set -euo pipefail
+          for kv in $(jq -r '.env // {} | to_entries[] | "\(.key)=\(.value)"' requests/cv-cpu.json); do export "$kv"; done
+          if [ "${{ matrix.seed }}" = seg ]; then export SEEDS=0 SEGMENTS=1; else export SEEDS=${{ matrix.seed }}; fi
+          export PRINT_R2=1
+          args=""
+          for a in $(jq -r '.args // ""' requests/cv-cpu.json); do args="$args $RUNNER_TEMP/env/feat/$a"; done
+          python -u "$(jq -r .script requests/cv-cpu.json)" "$RUNNER_TEMP/env/data/$(jq -r .data requests/cv-cpu.json)" $args 2>&1 \
+            | grep -v -i -E "warn|Loading weights|it/s\]"
