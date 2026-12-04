@@ -92,11 +92,17 @@ def main():
     print(f"clips with embeddings {len(meta)}, failed {bad}, dims {X.shape[1]}")
     arms = os.environ.get("ARMS", "base,clip3,pca8").split(",")
     r = {k: [] for k in arms}
+    ins = pd.read_csv(d + "train_student_metadata.csv").set_index("subject_id").instrument.reindex(f0.index).to_numpy()
+    ri = {(k, i): [] for k in arms for i in sorted(set(ins))}  # R2 within each instrument, per fold
     for seed in C.SEEDS:
         for a, b in KFold(5, shuffle=True, random_state=seed).split(np.zeros(len(y))):
             for k in arms:
                 fa, fb = arm_tables(k, v4, meta, X, y, a, b)
-                r[k].append(r2_score(y.iloc[b], A.v3(fa, y.iloc[a], fb)))
+                p = A.v3(fa, y.iloc[a], fb)
+                r[k].append(r2_score(y.iloc[b], p))
+                for i in sorted(set(ins)):
+                    m = ins[b] == i
+                    ri[(k, i)].append(r2_score(y.iloc[b][m], p[m]))
             if seed == C.SEEDS[0] and len(r[arms[0]]) == 1 and "clip3" in arms:
                 _, cb = clip3(meta, X, y, v4.index[a], v4.index[b])
                 print("fold 1 clip columns alone, corr with outcome:",
@@ -107,6 +113,8 @@ def main():
         print(f"{k}: mean R2 {r[k].mean():.4f}")
         if os.environ.get("PRINT_R2"):
             print(f"R2 {k} seeds {','.join(map(str, C.SEEDS))} " + " ".join(f"{x:.5f}" for x in r[k]))
+            for i in sorted(set(ins)):
+                print(f"R2 {k}@{i} seeds {','.join(map(str, C.SEEDS))} " + " ".join(f"{x:.5f}" for x in ri[(k, i)]))
     for k in arms:
         if k != "base":
             C.summarize(k + " vs base |", r[k] - r["base"])

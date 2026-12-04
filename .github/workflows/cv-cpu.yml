@@ -79,7 +79,7 @@ jobs:
         run: |
           set -euo pipefail
           for kv in $(jq -r '.env // {} | to_entries[] | "\(.key)=\(.value)"' requests/cv-cpu.json); do export "$kv"; done
-          if [ "${{ matrix.seed }}" = seg ]; then export SEEDS=0 SEGMENTS=1; else export SEEDS=${{ matrix.seed }}; fi
+          if [ "${{ matrix.seed }}" = seg ]; then export SEEDS=$(jq -r ".seeds" requests/cv-cpu.json | cut -d" " -f1) SEGMENTS=1; else export SEEDS=${{ matrix.seed }}; fi
           export PRINT_R2=1
           args=""
           for a in $(jq -r '.args // ""' requests/cv-cpu.json); do args="$args $RUNNER_TEMP/env/feat/$a"; done

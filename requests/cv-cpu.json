@@ -1,4 +1,4 @@
-{"memo": "Wild Features #3：クリップ単位の学習（clip3）と主成分 8 本（pca8）を v4 の上で比べる（seed 0〜2・区分、再起動）",
+{"memo": "Wild Features #3：主成分 8 本（pca8）を使っていない seed 3〜5 で再現、検査別は fold ごと（clip3 は保留）",
  "data": "wild-features", "script": "wild-features/compare_clip.py",
  "feats": {"forced": "kout-forced-v1", "emb": "kout-emb-v1"}, "args": "forced emb",
- "seeds": "0 1 2", "env": {"ARMS": "base,clip3,pca8"}, "segments": true}
+ "seeds": "3 4 5", "env": {"ARMS": "base,pca8"}, "segments": true}
