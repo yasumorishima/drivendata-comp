@@ -1,4 +1,4 @@
-{"memo": "Wild Features #15：項目ごとの正解・出された項目の Ridge 列（item1・item3）を v4 の上で、seed 0〜2",
+{"memo": "Wild Features #15：item1 を使っていない seed 3〜5 で再現（item3 は wj4 で効かず外す）",
  "data": "wild-features", "script": "wild-features/compare_item.py",
  "feats": {"forced": "kout-forced-v1"}, "args": "forced",
- "seeds": "0 1 2", "env": {"ARMS": "base,item1,item3"}, "segments": true}
+ "seeds": "3 4 5", "env": {"ARMS": "base,item1"}, "segments": false}
