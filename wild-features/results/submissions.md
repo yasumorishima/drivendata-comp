@@ -6,5 +6,4 @@
 | 2026-12-02T09:04Z | c9004c5 | `wild-features/v3.py` | rc=0 latest 0.3336 / best 0.3336 / rank #94 / left 2/3 | Wild Features v3：v0 の列で Ridge と TabPFN v2 の平均。15 対で +0.028（p<0.0001、15/15）、学校で分けた CV 0.136→0.149  |
 | 2026-12-02T15:58Z | f5f76b6 | `wild-features/v4.py` | rc= latest ? / best ? / rank ? / left ? | Wild Features v4：v3 ＋ deletion の強制入力の 2 列（f_post・f_gap の平均）。v3 比 +0.0128（使っていない seed 3〜5、p 0.0005、13/15）、学校で分けた CV 0.149→0.162  |
 | 2026-12-02T16:07Z | ae3e926 | `wild-features/v4.py` | rc=0 latest 0.3403 / best 0.3403 / rank #90 / left 1/3 | Wild Features v4（pyarrow を足して再提出）：v3 ＋ deletion の強制入力の 2 列（f_post・f_gap の平均）。v3 比 +0.0128（使っていない seed 3〜5、p 0.0005、13/15）、学校で分けた CV 0.149→0.162  |
-| 2026-12-05T00:41Z | 9775cc8 | `wild-features/v5.py` | rc=0 latest 0.3514 / best 0.3514 / rank #96 / left 2/3
-/ LB #1 0.4757 / #15 0.4138 | Wild Features v5（#15）：v4 ＋ 項目ごとの正解・出された項目の Ridge 列。v4 比 +0.0109（seed 0〜2、p 0.0018）、使っていない seed 3〜5 で +0.0094（p 0.0001、13/15）、ktea3・wj4 とも勝ち  |
+| 2026-12-05T00:41Z | 9775cc8 | `wild-features/v5.py` | rc=0 latest 0.3514 / best 0.3514 / rank #96 / left 2/3 / LB #1 0.4757 / #15 0.4138 | Wild Features v5（#15）：v4 ＋ 項目ごとの正解・出された項目の Ridge 列。v4 比 +0.0109（seed 0〜2、p 0.0018）、使っていない seed 3〜5 で +0.0094（p 0.0001、13/15）、ktea3・wj4 とも勝ち  |
