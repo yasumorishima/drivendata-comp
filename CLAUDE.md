@@ -187,7 +187,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 ## 次の一手
 
 - 🔴 **12-01：方針変更で Wild Features だけを進める**（上の節）。非公開 issue の WUD（#1・#2）と SNOMED（#6）は中止で閉じた。
-- 休止（11-29〜）は 12-02 に user 指示「はじめたい」で終えた。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は有効。
+- 🔴 **12-05 user 指示「木曜から再開」：12-06〜12-09 は休止。** 毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は止めてある。12-10（木）JST 9:07 の 1 回限りの予約（`trig_01AMe4mLCiT756pAFPvpdyPm`）で Routine を有効に戻し、その日の作業を回す。12-07 の週次解析は 12-10 にまとめて回す。再開後の最初は非公開 #16（data_report）、その後に v5 の次の手。
 
 1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
    - 12-02 に #7（週次解析）・#12（TabPFN v2、v3 LB 0.3336）・#11（deletion の強制入力、v4 LB 0.3403）・#13（LightGBM、捨てた）は済んだ。比べる道具は `wild-features/compare.py`・`compare_add.py`。
