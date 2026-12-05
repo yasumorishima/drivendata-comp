@@ -4,6 +4,8 @@
 
 > 🔒 **[drivendata-private](https://github.com/yasumorishima/drivendata-private/issues)** — 作業メモ・実験の判断（issue）。メンテナ用の非公開リポジトリです。
 
+> 🔒 **[生データ解析の手法・決まり事](https://github.com/yasumorishima/kaggle-notes/blob/main/raw-data-analysis.md)**（非公開の kaggle-notes）— Kaggle・SIGNATE・DrivenData の各コンペと地震解析で共通に使う、上位解法の調査メモ。
+
 ---
 
 ## Current Competition: Where the Wild Features Are
