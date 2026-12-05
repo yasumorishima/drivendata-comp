@@ -1,4 +1,4 @@
-{"memo": "Wild Features #3：主成分 8 本（pca8）を使っていない seed 3〜5 で再現、検査別は fold ごと（clip3 は保留）",
- "data": "wild-features", "script": "wild-features/compare_clip.py",
- "feats": {"forced": "kout-forced-v1", "emb": "kout-emb-v1"}, "args": "forced emb",
- "seeds": "3 4 5", "env": {"ARMS": "base,pca8"}, "segments": true}
+{"memo": "Wild Features #15：項目ごとの正解・出された項目の Ridge 列（item1・item3）を v4 の上で、seed 0〜2",
+ "data": "wild-features", "script": "wild-features/compare_item.py",
+ "feats": {"forced": "kout-forced-v1"}, "args": "forced",
+ "seeds": "0 1 2", "env": {"ARMS": "base,item1,item3"}, "segments": true}
