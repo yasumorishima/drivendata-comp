@@ -1,7 +1,7 @@
 """Submit mode for a Kaggle kernel's output: copy its submission.csv after checking the format.
 
   python whats-up-docs/from_kernel.py submit <kout_dir> <out.csv>
-<kout_dir> is ~/drivendata-env/data/kout-<name> (bash tools/cloud_setup.sh kout-<name>).
+<kout_dir> is ~/drivendata-env/whats-up-docs/data/kout-<name> (bash tools/cloud_setup.sh kout-<name>).
 """
 
 import sys

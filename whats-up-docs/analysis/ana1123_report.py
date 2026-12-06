@@ -8,7 +8,7 @@ import pandas as pd
 from scipy import stats
 from sklearn.metrics import roc_auc_score
 
-W = os.path.expanduser("~/drivendata-env/work")
+W = os.path.expanduser("~/drivendata-env/whats-up-docs/work")
 p = pd.read_csv(f"{W}/ana1123-papers.csv")
 
 

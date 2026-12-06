@@ -1,7 +1,10 @@
 #!/bin/bash
 # cloud セッションで DrivenData のデータを使えるようにする。
 #   usage: bash tools/cloud_setup.sh [name ...]     (省略時: 下書きリリースにある全部)
-# 下書きリリース "data-cache" の添付 "<name>__<file>" を $DD_ENV/data/<name>/<file> に取る。
+# 下書きリリース "data-cache" の添付 "<name>__<file>" を <env>/data/<name>/<file> に取る。
+# <env> は DD_ENV があればそれ（Actions は runner ごとに別なので平らに置く）、
+# 無ければ添付名から決めたコンペのフォルダ ~/drivendata-env/<コンペ>/（12-06 user 指示：コンペごとに整理）。
+#   コンペの決め方は tools/dd_comp.sh（新しい添付は頭に wf- などを付ける）。
 # 分割（<file>.partNN）は結合し、<name>__SHA256SUMS.txt で確認する。取得済みは飛ばす。
 # 添付を置くのは .github/workflows/data-cache.yml（DrivenData から）か
 # tools/local_push.sh（ユーザーの PC から）。
@@ -9,9 +12,7 @@
 set -euo pipefail
 
 REPO="${DD_REPO:-yasumorishima/drivendata-comp}"
-ENVD="${DD_ENV:-$HOME/drivendata-env}"
 TAG="${DD_TAG:-data-cache}"
-mkdir -p "$ENVD/data" "$ENVD/dl"
 
 rel=$(gh api "repos/$REPO/releases?per_page=100")
 id=$(printf '%s' "$rel" | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin) if x.get("draft") and x.get("tag_name")==sys.argv[1]]; print(r[0]["id"] if r else "")' "$TAG")
@@ -26,6 +27,26 @@ for page in $(seq 1 50); do
 done
 
 want=("$@")
+if [ -z "${DD_ENV:-}" ]; then  # sort the names into competition folders, then run once per folder
+  if [ ${#want[@]} -eq 0 ]; then
+    mapfile -t want < <(printf '%s' "$assets" | python3 -c '
+import json,sys
+for line in sys.stdin:
+    if line.strip():
+        n=json.loads(line)["name"]
+        if "__" in n: print(n.split("__",1)[0])' | sort -u)
+  fi
+  [ ${#want[@]} -gt 0 ] || { echo "no assets"; exit 0; }
+  root="$HOME/drivendata-env"
+  for comp in $(for n in "${want[@]}"; do bash "$(dirname "$0")/dd_comp.sh" "$n"; done | sort -u); do
+    group=()
+    for n in "${want[@]}"; do [ "$(bash "$(dirname "$0")/dd_comp.sh" "$n")" = "$comp" ] && group+=("$n"); done
+    DD_ENV="$root/$comp" bash "$0" "${group[@]}"
+  done
+  exit 0
+fi
+ENVD="$DD_ENV"
+mkdir -p "$ENVD/data" "$ENVD/dl"
 names=$(printf '%s' "$assets" | python3 -c '
 import json,sys
 want=set(sys.argv[1:])

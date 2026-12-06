@@ -2,7 +2,7 @@
 
 Each clip is processed on its own (no statistics from other clips or from the test set).
   python wild-features/audio_feats.py <audio_root> <clip_metadata.csv> <out.parquet> [n_proc] [limit]
-audio_root holds train_audio/ and test_audio/. The output stays outside the repo (~/drivendata-env/).
+audio_root holds train_audio/ and test_audio/. The output stays outside the repo (~/drivendata-env/wild-features/).
 Columns: voiced time and share, number of voiced segments, time to the first voiced segment (response latency),
 longest pause, trailing silence, loudness, pitch (yin, median and spread over voiced frames), spectral centroid,
 zero-crossing rate, 13 MFCC means.

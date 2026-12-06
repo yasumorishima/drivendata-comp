@@ -60,7 +60,7 @@ def tables(d):
 
 def oof(d):
     """Out-of-fold v5 sentence scores for the 1,000 train papers (cached outside the repo)."""
-    cache = os.path.expanduser("~/drivendata-env/data/v9-oof.pkl")
+    cache = os.path.expanduser("~/drivendata-env/whats-up-docs/data/v9-oof.pkl")
     if os.path.exists(cache):
         return pickle.load(open(cache, "rb"))
     tr, llm, texts, tab = tables(d)

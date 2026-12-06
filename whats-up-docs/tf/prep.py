@@ -3,7 +3,7 @@
 
   python whats-up-docs/tf/prep.py <data_dir> <out.csv | dataset dir>
 Columns: paper_id, split, fold (train only), pos (row in the paper's sentence table), v4, y, opening, sent.
-Output stays under ~/drivendata-env (it holds paper text).
+Output stays under ~/drivendata-env/whats-up-docs (it holds paper text).
 """
 
 import os

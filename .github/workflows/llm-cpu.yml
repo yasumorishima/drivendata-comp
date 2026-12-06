@@ -110,7 +110,7 @@ jobs:
           set -euo pipefail
           name=$(jq -r .out_name requests/llm-cpu.json)
           skip=$(jq -r '.skip_from // empty' requests/llm-cpu.json)
-          if [ -n "$skip" ]; then DD_REPO="${{ github.repository }}" bash tools/cloud_setup.sh "$skip"; fi
+          if [ -n "$skip" ]; then DD_REPO="${{ github.repository }}" DD_ENV="$HOME/drivendata-env" bash tools/cloud_setup.sh "$skip"; fi
           mkdir -p kout
           python - <<'PY'
           import glob, pandas as pd

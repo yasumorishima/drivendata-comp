@@ -4,7 +4,7 @@ chunk, subject side) and the type of its sentence explain what v28 gets wrong? O
 voted for (llm_votes == 0).
 
   PYTHONHASHSEED=0 python whats-up-docs/ana1129.py <data_dir>
-Writes ~/drivendata-env/work/ana1129-pairs.parquet (pair features, y, p; outside the repo) and prints only bins.
+Writes ~/drivendata-env/whats-up-docs/work/ana1129-pairs.parquet (pair features, y, p; outside the repo) and prints only bins.
 Parser: spaCy en_core_web_sm (MIT).
 """
 
@@ -26,7 +26,7 @@ from v18 import Bag  # noqa: E402
 from v21 import ABS4, load3  # noqa: E402
 from v28 import FEATS, build  # noqa: E402
 
-OUT = os.path.expanduser("~/drivendata-env/work")
+OUT = os.path.expanduser("~/drivendata-env/whats-up-docs/work")
 NLP = spacy.load("en_core_web_sm", disable=["ner", "lemmatizer"])
 SUBJ = {"nsubj", "nsubjpass", "csubj"}
 OBJ = {"dobj", "pobj", "attr", "oprd"}

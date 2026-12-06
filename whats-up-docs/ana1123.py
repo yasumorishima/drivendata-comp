@@ -2,7 +2,7 @@
 oracle upper bound (true pairs) on the same candidates, to split the model-side loss and to look at fold 2.
 
   PYTHONHASHSEED=0 python whats-up-docs/ana1123.py <data_dir>
-Writes ~/drivendata-env/work/ana1123-papers.csv (per paper x seed x n) and ana1123-bins.csv (seed 0, n120:
+Writes ~/drivendata-env/whats-up-docs/work/ana1123-papers.csv (per paper x seed x n) and ana1123-bins.csv (seed 0, n120:
 predicted vs true pair rate by tf_doc / llm_votes / pos_min bins). Both stay outside the repo; only the
 aggregates go to notes/.
 """
@@ -24,7 +24,7 @@ from v18 import Bag  # noqa: E402
 from v21 import ABS4, load3  # noqa: E402
 from v28 import FEATS, build  # noqa: E402
 
-OUT = os.path.expanduser("~/drivendata-env/work")
+OUT = os.path.expanduser("~/drivendata-env/whats-up-docs/work")
 NS = [int(x) for x in os.environ.get("A_N", "40,120").split(",")]
 SEEDS = [int(x) for x in os.environ.get("A_SEEDS", "0,10,20").split(",")]
 
