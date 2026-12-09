@@ -190,6 +190,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - 🔴 **12-01：方針変更で Wild Features だけを進める**（上の節）。非公開 issue の WUD（#1・#2）と SNOMED（#6）は中止で閉じた。
 - 🔴 **12-05 user 指示「木曜から再開」：12-06〜12-09 は休止。** 毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は止めてある。12-10（木）JST 9:07 の 1 回限りの予約（`trig_01AMe4mLCiT756pAFPvpdyPm`）で Routine を有効に戻し、その日の作業を回す。12-07 の週次解析は 12-10 にまとめて回す。再開後の最初は非公開 #16（data_report）、その後に v5 の次の手（データの整理は 12-06 に済んだ）。
 - **12-06 user 指示「各コンペごとにフォルダ作成して、そこにデータ保管していい」→ 12-06 に済ませた**（user「ファイル整理だけしていい」）。手元は `~/drivendata-env/{wild-features,whats-up-docs,pasketti,common}/`、対応は `notes/data-map.md`。Actions の置き方は変えていない（`DD_ENV` を渡すと平らのまま）。12-10 は非公開 #16（data_report）から始める。
+- **12-09：kaggle-notes の `raw-data-analysis.md` に「0. 手順」が入った（main 1182557）。** 12-10 のデータ点検（#16）はこの 0 章（いつやるか・やること 1〜18・記録と「済み」の条件）を読んでから進める。kaggle-notes は読むだけ、結果は非公開 repo へ。
 
 1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
    - 12-02 に #7（週次解析）・#12（TabPFN v2、v3 LB 0.3336）・#11（deletion の強制入力、v4 LB 0.3403）・#13（LightGBM、捨てた）は済んだ。比べる道具は `wild-features/compare.py`・`compare_add.py`。
