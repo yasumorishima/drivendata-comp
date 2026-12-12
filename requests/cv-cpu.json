@@ -1,4 +1,4 @@
-{"memo": "Wild Features #17：v5 に標本化周波数の列（sr11k）を足す。何もしない腕 v5 と同じ run（seed 0〜2）",
- "data": "wild-features", "script": "wild-features/compare_sr.py",
+{"memo": "Wild Features #20：TabPFN に項目ごとの答え（178 列）を直接渡す・TabPFN だけ。何もしない腕 v5 と同じ run（seed 0〜2）",
+ "data": "wild-features", "script": "wild-features/compare_tabitem.py",
  "feats": {"forced": "kout-forced-v1"}, "args": "forced",
- "seeds": "0 1 2", "env": {"ARMS": "base,sr"}, "segments": true}
+ "seeds": "0 1 2", "env": {"ARMS": "base,tabitem,tonly"}, "segments": true}
