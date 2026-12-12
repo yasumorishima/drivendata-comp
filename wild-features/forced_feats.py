@@ -20,7 +20,7 @@ import torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
 TASKS = ("blending", "deletion")
-NAME = "openai/whisper-base.en"
+NAME = os.environ.get("WHISPER_NAME", "openai/whisper-base.en")
 
 
 def word_ids(tok, w):

@@ -1,2 +1,2 @@
-{"memo": "Wild Features #3：クリップごとの Whisper base.en エンコーダーの埋め込み（train・test）",
- "data": "wild-features", "script": "wild-features/clip_emb.py", "out_name": "emb-v1", "splits": "train test"}
+{"memo": "Wild Features #21：blending・deletion の強制入力の点を Whisper small.en で取り直す（train・test）",
+ "data": "wild-features", "script": "wild-features/forced_feats_small.py", "out_name": "forced-small-v1", "splits": "train test"}
