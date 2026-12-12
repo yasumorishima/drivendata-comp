@@ -126,7 +126,16 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - `pasketti-*/`（On Top of Pasketti、2026-04-06 締切）は過去の作業の跡。仕組み（GPU 学習・提出 zip・自動提出）を流用するときだけ参照する。
 - PC のメモも、開催中のコンペと流用できる仕組みに関係するものだけ集めればよい。
 
-## 現在地（2026-12-05）
+## 現在地（2026-12-12）
+
+- **12-12（休止明け）：生データの点検（非公開 #16、data_report は drivendata-private の `wild-features/data_report.md`）・週次解析（`notes/wild-features/stats-2026-12-12.md`、非公開 #18）・部品 3 件。提出なし。**
+  - 点検の要点：train と test のずれは無い（AV の AUC 0.50〜0.52）。**損失の上位 5%（27 人）が損失の 42.5%、その 93% は年度末に伸びた子**（天井効果ではない）。v5 の R² は 11,025 Hz の生徒で 0.135、16,000 Hz で 0.247。
+  - CV と LB：4 点で LB = 1.45·CV + 0.017（残差の sd 0.006）。v3 以降は LB − CV が 0.12 で一定。15 位まで CV で約 +0.043 足りない。
+  - 捨てたもの：標本化周波数の列（#17、−0.0004・p 0.67）、項目の行に音声の値・2PL IRT（#19、Ridge の下見で +0.0014 以下）、TabPFN に答えの 178 列・TabPFN だけ（#20、+0.0030・Holm 0.43／+0.0016・Holm 0.67）。表の側の手は出し尽くした。
+  - Check Competitions：10 件、**賞金のある新規 2 件**（#9）。Data to Discovery（NASA、$380,000）は賞金が米国市民・永住者のみ → 見送り。**Speaking Fast and Slow**（$10,000、01-19 締切、Mozilla Data Collective の別サイト、英語の話し声を 1.7 倍に遅くする）は日本在住でも賞金の対象。参加には user が MDC のアカウントを作る必要がある（別サイトにログイン情報を送る取得は止めた）→ user の判断待ち。
+  - 毎日の Routine を有効に戻す操作（update_trigger）は自動チェックで止められ、user の許可待ち。
+
+## 以前（12-05 まで）
 
 - **12-05：v5 = v4 ＋ 項目ごとの正解・出された項目の Ridge 列（#15）→ LB 0.3514（+0.0111、96 位）。** v4 比 +0.0109（seed 0〜2、p 0.0018）、使っていない seed 3〜5 で +0.0094（p 0.0001、13/15）、ktea3・wj4 とも勝ち。何もしない腕は今後 v5。今までは課題ごとの採点の平均だけで、どの項目で正解したか・どの項目が出されたか（開始・中止の規則で能力に依存）を捨てていた。
   - 15 位は 0.4138（差 0.062、12-03 は 0.072）。1 位は 0.4757 に上がった。Check Competitions は 8 件・新規なし。
@@ -182,22 +191,24 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   | 2026-12-03 | energy | $300,000 | 771 | GEMS Prize（資格なし） |
   | 2027-02-01 | health | - | 189 | SNOMED CT Entity Linking Benchmark |
   | 2027-02-08（提出は 01-19） | 音声・教育 | $50,000 | 97 | Where the Wild Features Are（K-12 の別サイト） |
+  | 2027-01-19 | 音声 | $10,000 | 146 | Speaking Fast and Slow（Mozilla Data Collective の別サイト、12-12 に新規、user の判断待ち） |
+  | 2027-02-23 頃 | 宇宙・健康 | $380,000 | 25 | Data to Discovery（NASA OSDR、賞金は米国市民・永住者のみ＝対象外） |
   | 2028-04-03 | development | - | 652 | What's Up, Docs? Document Summarization with LLMs |
   | 2028-07-03 以降 | - | - | - | 練習コンペ 5 件（Flu Shot・Conser-vision・Richter's・DengAI・Pump it Up） |
 
 ## 次の一手
 
 - 🔴 **12-01：方針変更で Wild Features だけを進める**（上の節）。非公開 issue の WUD（#1・#2）と SNOMED（#6）は中止で閉じた。
-- 🔴 **12-05 user 指示「木曜から再開」：12-06〜12-09 は休止。** 毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は止めてある。12-10（木）JST 9:07 の 1 回限りの予約（`trig_01AMe4mLCiT756pAFPvpdyPm`）で Routine を有効に戻し、その日の作業を回す。12-07 の週次解析は 12-10 にまとめて回す。再開後の最初は非公開 #16（data_report）、その後に v5 の次の手（データの整理は 12-06 に済んだ）。
 - **12-06 user 指示「各コンペごとにフォルダ作成して、そこにデータ保管していい」→ 12-06 に済ませた**（user「ファイル整理だけしていい」）。手元は `~/drivendata-env/{wild-features,whats-up-docs,pasketti,common}/`、対応は `notes/data-map.md`。Actions の置き方は変えていない（`DD_ENV` を渡すと平らのまま）。12-10 は非公開 #16（data_report）から始める。
-- 🔴 **12-09 user 指示「金曜夜まで停止」→ 同日「土曜の夜からスタート」：再開を 12-12（土）JST 21:07 に延ばした**（1 回限りの予約 `trig_01AMe4mLCiT756pAFPvpdyPm` の日時を変更。毎日の Routine は止めたまま）。下の「12-10」は 12-12 夜と読み替える。
-- **12-09：kaggle-notes の `raw-data-analysis.md` に「0. 手順」が入った（main 1182557）。** 12-10 のデータ点検（#16）はこの 0 章（いつやるか・やること 1〜18・記録と「済み」の条件）を読んでから進める。kaggle-notes は読むだけ、結果は非公開 repo へ。
+- **12-12 夜に再開した**（12-09 の user 指示「土曜の夜からスタート」）。#16（data_report）・週次解析は済んだ。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` を有効に戻すのは user の許可待ち（12-12 に自動チェックで止められた）。
+- **データの点検は kaggle-notes の `raw-data-analysis.md` の 0 章に沿う**（12-12 に Wild Features で 1 回目を済ませた）。週次解析のときに data_report の古い点を 1 行ずつ確かめる。kaggle-notes は読むだけ、結果は非公開 repo へ。
 
 1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
    - 12-02 に #7（週次解析）・#12（TabPFN v2、v3 LB 0.3336）・#11（deletion の強制入力、v4 LB 0.3403）・#13（LightGBM、捨てた）は済んだ。比べる道具は `wild-features/compare.py`・`compare_add.py`。
    - 🔴 **12-03：15 位まで 0.072 足りない → 大きめの手を先に。** 12-04 に音声の埋め込み・クリップ単位の学習（#3）は効かず捨てた。train と test の作りはそろっていて、CV と LB の差は分布の違いではない。
    - 12-05：項目ごとの正解・出された項目の列（#15）は効いて v5（LB 0.3514）。**何もしない腕は v5**（`wild-features/v5.py`、比べる道具は `compare_item.py`）。
-   - 次の大きめの手：項目の行に音声の連続値を入れる（deletion の項目ごとの f_post を ±1 の代わりに・項目ごとの惜しさ）。課題をまたいだ項目反応のモデル（2 パラメータの IRT で項目の識別力も使う）。その後に deletion の音素ごとの合い方。比べる計算は `CV on CPU` で。
+   - 🔴 **12-12：表の側の手（標本化周波数・IRT・項目の行に音声の値・TabPFN に答えを直接）は全部効かなかった。** 勝負どころは右の裾（年度末に伸びた子、損失の 4 割）と音声。
+   - 次の大きめの手：唯一効いた音声の部品（deletion の強制入力、v4）を強くする。Whisper base.en を small／medium（MIT）に替えて、deletion と blending の f_post・f_gap を取り直す（`Audio on CPU`）。その後に deletion の音素ごとの合い方。新しい部品は、損失の上位 10% が占める割合と標本化周波数別の R² もいっしょに出す（`compare_sr.py` の SEGMENTS）。
    - 小さな部品（何もしない腕は v5）：deletion の点の細かい形（音素 CTC で正答の語の音素ごとの合い方、#11 の案の 2 つ目。商用可の音素モデルのライセンスを先に確認）。文の復唱の強制入力（#14）は 12-03 に捨てた。
    - 狙いどころ：人の 0/1 採点の外にある情報（惜しい答え・どこで崩れたか）。採点の平均を言い直すだけの列は効かない。
    - 書き起こしの細かい形（#5）は TabPFN の上で #4 が効かなかったので後回し。音声の埋め込み（#3）は 12-04 に捨てた。
