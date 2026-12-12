@@ -133,7 +133,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   - CV と LB：4 点で LB = 1.45·CV + 0.017（残差の sd 0.006）。v3 以降は LB − CV が 0.12 で一定。15 位まで CV で約 +0.043 足りない。
   - 捨てたもの：標本化周波数の列（#17、−0.0004・p 0.67）、項目の行に音声の値・2PL IRT（#19、Ridge の下見で +0.0014 以下）、TabPFN に答えの 178 列・TabPFN だけ（#20、+0.0030・Holm 0.43／+0.0016・Holm 0.67）。表の側の手は出し尽くした。
   - Check Competitions：10 件、**賞金のある新規 2 件**（#9）。Data to Discovery（NASA、$380,000）は賞金が米国市民・永住者のみ → 見送り。**Speaking Fast and Slow**（$10,000、01-19 締切、Mozilla Data Collective の別サイト、英語の話し声を 1.7 倍に遅くする）は日本在住でも賞金の対象。参加には user が MDC のアカウントを作る必要がある（別サイトにログイン情報を送る取得は止めた）→ user の判断待ち。
-  - 毎日の Routine を有効に戻す操作（update_trigger）は自動チェックで止められ、user の許可待ち。
+  - 毎日の Routine は 12-12 に有効に戻した（次は 12-13 JST 9:09）。
 
 ## 以前（12-05 まで）
 
@@ -200,7 +200,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 
 - 🔴 **12-01：方針変更で Wild Features だけを進める**（上の節）。非公開 issue の WUD（#1・#2）と SNOMED（#6）は中止で閉じた。
 - **12-06 user 指示「各コンペごとにフォルダ作成して、そこにデータ保管していい」→ 12-06 に済ませた**（user「ファイル整理だけしていい」）。手元は `~/drivendata-env/{wild-features,whats-up-docs,pasketti,common}/`、対応は `notes/data-map.md`。Actions の置き方は変えていない（`DD_ENV` を渡すと平らのまま）。12-10 は非公開 #16（data_report）から始める。
-- **12-12 夜に再開した**（12-09 の user 指示「土曜の夜からスタート」）。#16（data_report）・週次解析は済んだ。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` を有効に戻すのは user の許可待ち（12-12 に自動チェックで止められた）。
+- **12-12 夜に再開した**（12-09 の user 指示「土曜の夜からスタート」）。#16（data_report）・週次解析は済んだ。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は有効に戻した。
 - **データの点検は kaggle-notes の `raw-data-analysis.md` の 0 章に沿う**（12-12 に Wild Features で 1 回目を済ませた）。週次解析のときに data_report の古い点を 1 行ずつ確かめる。kaggle-notes は読むだけ、結果は非公開 repo へ。
 
 1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
