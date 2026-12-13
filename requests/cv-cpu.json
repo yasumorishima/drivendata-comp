@@ -1,4 +1,4 @@
-{"memo": "Wild Features #20：TabPFN に項目ごとの答え（178 列）を直接渡す・TabPFN だけ。何もしない腕 v5 と同じ run（seed 0〜2）",
- "data": "wild-features", "script": "wild-features/compare_tabitem.py",
- "feats": {"forced": "kout-forced-v1"}, "args": "forced",
- "seeds": "0 1 2", "env": {"ARMS": "base,tabitem,tonly"}, "segments": true}
+{"memo": "Wild Features #21：deletion の強制入力を Whisper small.en で取り直した 2 列（置き換え・追加）。何もしない腕 v5 と同じ run（seed 0〜2）",
+ "data": "wild-features", "script": "wild-features/compare_small.py",
+ "feats": {"forced": "kout-forced-v1", "forced_small": "kout-forced-small-v1"}, "args": "forced forced_small",
+ "seeds": "0 1 2", "env": {"ARMS": "base,rep,add"}, "segments": true}
