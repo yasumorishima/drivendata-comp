@@ -135,6 +135,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   - Check Competitions：10 件、**賞金のある新規 2 件**（#9）。Data to Discovery（NASA、$380,000）は賞金が米国市民・永住者のみ → 見送り。**Speaking Fast and Slow**（$10,000、01-19 締切、Mozilla Data Collective の別サイト、英語の話し声を 1.7 倍に遅くする）は日本在住でも賞金の対象。参加には user が MDC のアカウントを作る必要がある（別サイトにログイン情報を送る取得は止めた）→ **12-12 user「それは次回進行を開始するときにキメル」：次に作業を始めるとき、最初に user に参加するかを確かめる。**
   - 毎日の Routine は 12-12 に有効に戻した。
 - **12-13（毎日の Routine）：Whisper small.en の強制入力（#21）は捨てた＝提出なし。** v5 の上で、deletion 2 列の置き換え −0.0026（p 0.88）、足す +0.0010（Holm 0.55、ktea3 だけの勝ち）。base.en と 0.87 相関で情報が増えない。Check Competitions は 10 件・新規なし（#9）。Speaking Fast and Slow の参加は **まだ user の判断待ち**（12-13 user「次回再開の際に決める　今日はここまで」：user が作業を再開したときに最初に確かめる。毎日の Routine では決めない）。
+- **12-13 user「ルーティンいらない」：毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` を無効にした。** 作業は user が再開したときだけ進める。勝手に有効に戻さない。
 
 ## 以前（12-05 まで）
 
@@ -201,7 +202,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 
 - 🔴 **12-01：方針変更で Wild Features だけを進める**（上の節）。非公開 issue の WUD（#1・#2）と SNOMED（#6）は中止で閉じた。
 - **12-06 user 指示「各コンペごとにフォルダ作成して、そこにデータ保管していい」→ 12-06 に済ませた**（user「ファイル整理だけしていい」）。手元は `~/drivendata-env/{wild-features,whats-up-docs,pasketti,common}/`、対応は `notes/data-map.md`。Actions の置き方は変えていない（`DD_ENV` を渡すと平らのまま）。12-10 は非公開 #16（data_report）から始める。
-- **12-12 夜に再開した**（12-09 の user 指示「土曜の夜からスタート」）。#16（data_report）・週次解析は済んだ。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は有効に戻した。
+- **12-12 夜に再開した**（12-09 の user 指示「土曜の夜からスタート」）。#16（data_report）・週次解析は済んだ。毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` は 12-13 に user 指示で無効にした。
 - **データの点検は kaggle-notes の `raw-data-analysis.md` の 0 章に沿う**（12-12 に Wild Features で 1 回目を済ませた）。週次解析のときに data_report の古い点を 1 行ずつ確かめる。kaggle-notes は読むだけ、結果は非公開 repo へ。
 
 1. **Where the Wild Features Are（提出は 2027-01-19 まで）：**
