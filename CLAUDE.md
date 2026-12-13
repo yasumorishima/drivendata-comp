@@ -134,7 +134,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   - 捨てたもの：標本化周波数の列（#17、−0.0004・p 0.67）、項目の行に音声の値・2PL IRT（#19、Ridge の下見で +0.0014 以下）、TabPFN に答えの 178 列・TabPFN だけ（#20、+0.0030・Holm 0.43／+0.0016・Holm 0.67）。表の側の手は出し尽くした。
   - Check Competitions：10 件、**賞金のある新規 2 件**（#9）。Data to Discovery（NASA、$380,000）は賞金が米国市民・永住者のみ → 見送り。**Speaking Fast and Slow**（$10,000、01-19 締切、Mozilla Data Collective の別サイト、英語の話し声を 1.7 倍に遅くする）は日本在住でも賞金の対象。参加には user が MDC のアカウントを作る必要がある（別サイトにログイン情報を送る取得は止めた）→ **12-12 user「それは次回進行を開始するときにキメル」：次に作業を始めるとき、最初に user に参加するかを確かめる。**
   - 毎日の Routine は 12-12 に有効に戻した。
-- **12-13（毎日の Routine）：Whisper small.en の強制入力（#21）は捨てた＝提出なし。** v5 の上で、deletion 2 列の置き換え −0.0026（p 0.88）、足す +0.0010（Holm 0.55、ktea3 だけの勝ち）。base.en と 0.87 相関で情報が増えない。Check Competitions は 10 件・新規なし（#9）。Speaking Fast and Slow の参加は **まだ user の判断待ち**（user と話す次の機会に最初に確かめる）。
+- **12-13（毎日の Routine）：Whisper small.en の強制入力（#21）は捨てた＝提出なし。** v5 の上で、deletion 2 列の置き換え −0.0026（p 0.88）、足す +0.0010（Holm 0.55、ktea3 だけの勝ち）。base.en と 0.87 相関で情報が増えない。Check Competitions は 10 件・新規なし（#9）。Speaking Fast and Slow の参加は **まだ user の判断待ち**（12-13 user「次回再開の際に決める　今日はここまで」：user が作業を再開したときに最初に確かめる。毎日の Routine では決めない）。
 
 ## 以前（12-05 まで）
 
