@@ -1,2 +1,7 @@
-{"memo": "Wild Features #21：blending・deletion の強制入力の点を Whisper small.en で取り直す（train・test）",
- "data": "wild-features", "script": "wild-features/forced_feats_small.py", "out_name": "forced-small-v1", "splits": "train test"}
+{
+ "memo": "Wild Features #23：deletion の音素ごとの合い方（wav2vec2 音素 CTC、train・test）",
+ "data": "wild-features",
+ "script": "wild-features/phone_ctc.py",
+ "out_name": "phone-ctc-v1",
+ "splits": "train test"
+}
