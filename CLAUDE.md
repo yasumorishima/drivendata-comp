@@ -135,6 +135,10 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   - Check Competitions：10 件、**賞金のある新規 2 件**（#9）。Data to Discovery（NASA、$380,000）は賞金が米国市民・永住者のみ → 見送り。**Speaking Fast and Slow**（$10,000、01-19 締切、Mozilla Data Collective の別サイト、英語の話し声を 1.7 倍に遅くする）は日本在住でも賞金の対象。参加には user が MDC のアカウントを作る必要がある（別サイトにログイン情報を送る取得は止めた）→ **12-12 user「それは次回進行を開始するときにキメル」：次に作業を始めるとき、最初に user に参加するかを確かめる。**
   - 毎日の Routine は 12-12 に有効に戻した。
 - **12-13（毎日の Routine）：Whisper small.en の強制入力（#21）は捨てた＝提出なし。** v5 の上で、deletion 2 列の置き換え −0.0026（p 0.88）、足す +0.0010（Holm 0.55、ktea3 だけの勝ち）。base.en と 0.87 相関で情報が増えない。Check Competitions は 10 件・新規なし（#9）。Speaking Fast and Slow の参加は **まだ user の判断待ち**（12-13 user「次回再開の際に決める　今日はここまで」：user が作業を再開したときに最初に確かめる。毎日の Routine では決めない）。
+- **12-21 再開：user「参加する」→ Speaking Fast and Slow に参加する**（Wild Features と並行）。
+  - サイト：`competitions.mozilladatacollective.com/competitions/6/speaking-fast-and-slow/`（概要・ルールはログインなしで cloud から読める。データ・提出はログインが要る）。ログインは MDC（`mozilladatacollective.com`）の SSO で、メールとパスワードでも入れる。
+  - ルールの要点：日本在住で賞金の対象（米国の制裁対象地域とロシアだけ除外）。データの再配布禁止。外部データは終了までに MDC へ公開が必要。学習済みモデルは重みが公開で用途を許すライセンスのものだけ、手元で回す（外部 API に送らない）。テストは 1 件ずつ独立に推論。入賞解は MPL で公開。1 日の提出数はログイン後のページに出る。
+  - user にお願い中：MDC にメールとパスワードでアカウントを作る → コンペに参加登録 → この repo の Secrets に `MDC_EMAIL`・`MDC_PASSWORD` を入れる。済んだら Actions でデータを取り、非公開の data-cache に置く。
 - **12-13 user「ルーティンいらない」：毎日の Routine `trig_01Rp6L6ZKtha2GgqYrrDVvtn` を無効にした。** 作業は user が再開したときだけ進める。勝手に有効に戻さない。
 
 ## 以前（12-05 まで）
@@ -193,7 +197,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   | 2026-12-03 | energy | $300,000 | 771 | GEMS Prize（資格なし） |
   | 2027-02-01 | health | - | 189 | SNOMED CT Entity Linking Benchmark |
   | 2027-02-08（提出は 01-19） | 音声・教育 | $50,000 | 97 | Where the Wild Features Are（K-12 の別サイト） |
-  | 2027-01-19 | 音声 | $10,000 | 146 | Speaking Fast and Slow（Mozilla Data Collective の別サイト、12-12 に新規、user の判断待ち） |
+  | 2027-01-19 | 音声 | $10,000 | 146 | Speaking Fast and Slow（Mozilla Data Collective の別サイト、12-21 に参加を決めた） |
   | 2027-02-23 頃 | 宇宙・健康 | $380,000 | 25 | Data to Discovery（NASA OSDR、賞金は米国市民・永住者のみ＝対象外） |
   | 2028-04-03 | development | - | 652 | What's Up, Docs? Document Summarization with LLMs |
   | 2028-07-03 以降 | - | - | - | 練習コンペ 5 件（Flu Shot・Conser-vision・Richter's・DengAI・Pump it Up） |
