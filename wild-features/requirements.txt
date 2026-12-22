@@ -5,3 +5,5 @@ tabpfn==2.0.9
 pyarrow
 transformers
 soundfile
+tabicl==2.2.1
+tabdpt==1.3.2

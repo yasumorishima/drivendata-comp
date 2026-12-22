@@ -1,15 +1,12 @@
 {
- "memo": "Wild Features #28：文の復唱の余分な音（e_ins）を v5 に足す（seed 0〜2 が主、3〜5 は再現）",
+ "memo": "Wild Features #29：表用の学習済みモデルを増やす（TabICL v2・TabDPT、列は v5 のまま。seed 0〜2 が主、3〜5 は再現）",
  "data": "wild-features",
- "script": "wild-features/compare_err.py",
+ "script": "wild-features/compare_tfm.py",
  "feats": {
-  "forced": "kout-forced-v1",
-  "read": "kout-wf-kid-read-v1"
+  "forced": "kout-forced-v1"
  },
- "args": "forced read",
+ "args": "forced",
  "seeds": "0 1 2 3 4 5",
- "env": {
-  "ARMS": "base,ins"
- },
+ "env": {},
  "segments": true
 }
