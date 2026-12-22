@@ -1,7 +1,7 @@
 {
-"memo": "Wild Features v7（#29）：v5 の列のまま、学習器を Ridge・TabPFN v2・TabICL v2・TabDPT の等しい平均に。v5 比 +0.0079（seed 0〜2、p 0.007）、seed 3〜5 で +0.0080（p 0.003）、ktea3・wj4 とも上",
+"memo": "Wild Features v8（#27）：v7 ＋ 文の復唱で声に出した音の量（ktea3 の生徒だけ）。v7 比 +0.0074（seed 0〜2、p 0.002）、seed 3〜5 で +0.0042（p 0.042）、wj4 は変わらず、学校で分けた R² 0.169→0.182",
 "comp": "/competitions/4/literacy-speech-modeling/",
-"data": "wild-features kout-forced-v1-s0 kout-forced-v1-s1 kout-forced-v1-s2 kout-forced-v1-s3 kout-forced-v1-s4 kout-forced-v1-s5 kout-forced-v1-s6 kout-forced-v1-s7 kout-forced-v1-s8 kout-forced-v1-s9 kout-forced-v1-s10 kout-forced-v1-s11 kout-forced-v1-s12 kout-forced-v1-s13 kout-forced-v1-s14 kout-forced-v1-s15 kout-forced-v1-s16 kout-forced-v1-s17 kout-forced-v1-s18 kout-forced-v1-s19",
-"script": "wild-features/v7.py",
+"data": "wild-features kout-forced-v1-s0 kout-forced-v1-s1 kout-forced-v1-s2 kout-forced-v1-s3 kout-forced-v1-s4 kout-forced-v1-s5 kout-forced-v1-s6 kout-forced-v1-s7 kout-forced-v1-s8 kout-forced-v1-s9 kout-forced-v1-s10 kout-forced-v1-s11 kout-forced-v1-s12 kout-forced-v1-s13 kout-forced-v1-s14 kout-forced-v1-s15 kout-forced-v1-s16 kout-forced-v1-s17 kout-forced-v1-s18 kout-forced-v1-s19 kout-kid-phone-v1-s0 kout-kid-phone-v1-s1 kout-kid-phone-v1-s2 kout-kid-phone-v1-s3 kout-kid-phone-v1-s4 kout-kid-phone-v1-s5 kout-kid-phone-v1-s6 kout-kid-phone-v1-s7 kout-kid-phone-v1-s8 kout-kid-phone-v1-s9 kout-kid-phone-v1-s10 kout-kid-phone-v1-s11 kout-kid-phone-v1-s12 kout-kid-phone-v1-s13 kout-kid-phone-v1-s14 kout-kid-phone-v1-s15 kout-kid-phone-v1-s16 kout-kid-phone-v1-s17 kout-kid-phone-v1-s18 kout-kid-phone-v1-s19",
+"script": "wild-features/v8.py",
 "base_url": "https://platform.k12-ai-infrastructure.org"
 }
