@@ -1,13 +1,15 @@
 {
- "memo": "Wild Features #27：声に出した音の量（ktea3 だけ）を v7 の上で比べ直す",
+ "memo": "Wild Features #30：子どもの音声モデルの中間表現から学習した 1 列を v7 に足す（adj が主、seed 0〜2、3〜5 は再現）",
  "data": "wild-features",
- "script": "wild-features/compare_v7.py",
+ "script": "wild-features/compare_kemb.py",
  "feats": {
   "forced": "kout-forced-v1",
-  "kid": "kout-kid-phone-v1"
+  "kemb": "kout-wf-kid-emb-v1"
  },
- "args": "forced kid",
+ "args": "forced kemb",
  "seeds": "0 1 2 3 4 5",
- "env": {},
+ "env": {
+  "ARMS": "base,adj,raw"
+ },
  "segments": true
 }
