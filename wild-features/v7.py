@@ -22,7 +22,8 @@ import v3  # noqa: E402
 import v4  # noqa: E402
 
 
-def main():
+def main(use=("ridge", "tabpfn", "icl", "dpt")):
+    """use: which learners are averaged (v7 = all four)."""
     mode, d = sys.argv[1], sys.argv[2].rstrip("/") + "/"
     assert mode == "submit"
     ftr = v4.table(d, "train")
@@ -36,8 +37,12 @@ def main():
     ca, cb = I.ridge_col(X, y, ftr.index, fte.index, list(X.columns), "item_all")
     ftr, fte = ftr.join(ca), fte.join(cb)
     assert ftr.item_all.notna().all() and fte.item_all.notna().all()
-    p = {"ridge": B.fit_predict(ftr, y, fte), "tabpfn": v3.one_by_one(ftr, y, fte)}
+    p = {"ridge": B.fit_predict(ftr, y, fte)}  # always made, for the correlation print
+    if "tabpfn" in use:
+        p["tabpfn"] = v3.one_by_one(ftr, y, fte)
     for n, f in (("icl", T.icl), ("dpt", T.dpt)):
+        if n not in use:
+            continue
         g = f(ftr, y)
         p[n] = g(fte)
         one = np.array([g(fte.iloc[[i]])[0] for i in range(0, len(fte), 90)])
@@ -45,14 +50,14 @@ def main():
         assert gap < 0.01, f"{n}: test rows influence each other ({gap})"
         print(f"{n}: one-row check on {len(one)} students, max diff {gap:.1e}", flush=True)
     p = pd.DataFrame(p, index=fte.index)
-    q = p.mean(axis=1)
+    q = p[list(use)].mean(axis=1)
     assert np.isfinite(p.to_numpy()).all() and len(q) == len(fte)
     sub = pd.read_csv(d + "submission_format.csv")
     sub["outcome_score"] = q.reindex(sub.subject_id).to_numpy()
     assert sub.outcome_score.notna().all()
     sub.to_csv(sys.argv[3], index=False)
     print(f"wrote {len(sub)} rows; cols {fte.shape[1]}; mean {q.mean():.2f} sd {q.std():.2f}; train mean {y.mean():.2f}")
-    print(p.assign(v5=(p.ridge + p.tabpfn) / 2, v7=q).corr().round(3).to_string())
+    print(p.assign(submitted=q).corr().round(3).to_string())
 
 
 if __name__ == "__main__":
