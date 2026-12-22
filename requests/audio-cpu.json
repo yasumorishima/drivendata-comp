@@ -1,10 +1,7 @@
 {
- "memo": "Wild Features #24：子どもの音声モデル（pasketti-phonetic）で正答との近さを測る（全課題、train・test）（s2 のやり直し：データ取得の通信切れ）",
+ "memo": "Wild Features #28：子どもが何と言ったか（音の並び・時刻・確からしさ）を全音声で読み取る",
  "data": "wild-features",
- "script": "wild-features/kid_phone.py",
- "out_name": "kid-phone-v1",
- "splits": "train test",
- "shards": [
-  2
- ]
+ "script": "wild-features/kid_read.py",
+ "out_name": "wf-kid-read-v1",
+ "splits": "train test"
 }
