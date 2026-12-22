@@ -1,7 +1,7 @@
 {
- "memo": "Wild Features #28：子どもが何と言ったか（音の並び・時刻・確からしさ）を全音声で読み取る",
+ "memo": "Wild Features #30：子どもの音声モデルの中間表現（4 層）を全音声で取る",
  "data": "wild-features",
- "script": "wild-features/kid_read.py",
- "out_name": "wf-kid-read-v1",
+ "script": "wild-features/kid_emb.py",
+ "out_name": "wf-kid-emb-v1",
  "splits": "train test"
 }
