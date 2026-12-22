@@ -4,6 +4,7 @@ name: Audio on CPU
 # 起動: requests/audio-cpu.json を push。
 #   {"memo": "...", "data": "wild-features", "script": "wild-features/forced_feats.py", "out_name": "forced-v1",
 #    "splits": "train test"}
+#   "shards": [2] を足すと、その番号だけ回す（失敗した分のやり直し。分け方は常に 20 等分）。
 #   script は `SHARD=k/20 python <script> <audio_dir> <split>_clip_metadata.csv train_clip_metadata.csv <out.parquet>`。
 # 出力: data-cache の kout-<out_name>-s<k>__<split>.parquet（非公開の下書きリリース）。
 # 🔴 公開 repo：音声 ID を含む出力を artifact に置かない・ログに出さない（件数だけ）。
@@ -21,7 +22,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.s.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: echo "shards=$(jq -c '.shards // [range(20)]' requests/audio-cpu.json)" >> "$GITHUB_OUTPUT"
+
   run:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
@@ -29,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

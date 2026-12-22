@@ -60,7 +60,7 @@ fetch() {  # asset-id out-file   (curl: release files are served from another ho
   # in the cloud the agent proxy adds the credential; on Actions/PC pass the token
   local auth=()
   [ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ] && auth=(-H "Authorization: Bearer ${GH_TOKEN:-${GITHUB_TOKEN:-}}")
-  curl -fsSL --retry 3 --max-time 3600 "${auth[@]}" -H "Accept: application/octet-stream" \
+  curl -fsSL --retry 5 --retry-all-errors --max-time 3600 "${auth[@]}" -H "Accept: application/octet-stream" \
        "https://api.github.com/repos/$REPO/releases/assets/$1" -o "$2"
 }
 
