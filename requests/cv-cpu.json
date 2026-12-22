@@ -1,4 +1,15 @@
-{"memo": "Wild Features #24：子どもの音声モデルの近さ（同じ項目・同じ正誤の子と比べた q）を v5 に足す（採点 20 分割そろい）",
- "data": "wild-features", "script": "wild-features/compare_kid.py",
- "feats": {"forced": "kout-forced-v1", "kid": "kout-kid-phone-v1"}, "args": "forced kid",
- "seeds": "0 1 2", "env": {"ARMS": "base,pool1,task3"}, "segments": true}
+{
+ "memo": "Wild Features #26：文の復唱で声に出した音の量（k_n）を v5 に足す",
+ "data": "wild-features",
+ "script": "wild-features/compare_said.py",
+ "feats": {
+  "forced": "kout-forced-v1",
+  "kid": "kout-kid-phone-v1"
+ },
+ "args": "forced kid",
+ "seeds": "0 1 2",
+ "env": {
+  "ARMS": "base,adj,raw"
+ },
+ "segments": true
+}
