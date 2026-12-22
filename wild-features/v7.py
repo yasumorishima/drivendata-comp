@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import baseline as B  # noqa: E402
 import compare_item as I  # noqa: E402
 import compare_tfm as T  # noqa: E402
+import pool  # noqa: E402
 import v3  # noqa: E402
 import v4  # noqa: E402
 
@@ -49,6 +50,10 @@ def main(use=("ridge", "tabpfn", "icl", "dpt")):
         gap = np.abs(one - p[n][::90]).max()
         assert gap < 0.01, f"{n}: test rows influence each other ({gap})"
         print(f"{n}: one-row check on {len(one)} students, max diff {gap:.1e}", flush=True)
+    if "gp" in use:
+        p["gp"] = pool.gp(ftr, y, fte)  # the predictive mean of a test row does not depend on the other test rows
+        one = np.array([pool.gp(ftr, y, fte.iloc[[i]])[0] for i in range(0, len(fte), 120)])
+        assert np.abs(one - p["gp"][::120]).max() < 1e-6
     p = pd.DataFrame(p, index=fte.index)
     q = p[list(use)].mean(axis=1)
     assert np.isfinite(p.to_numpy()).all() and len(q) == len(fte)
