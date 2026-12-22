@@ -5,6 +5,7 @@ Arms (same run, same folds; v3 model = average of Ridge and TabPFN v2):
   adj  = v5 + student mean of k_n minus the train mean of the same sentence (pulled towards the task mean with the weight
          of 10 clips), divided by the train sd (main comparison: which sentences were given is taken out)
   raw  = v5 + student mean of k_n (what the screen looked at)
+  ktea = v5 + adj for ktea3 students only; wj4 students and missing values get the ktea3 mean (private #27)
 All sentence repetition clips count, scored or not. Means and sd come from train clips. Segments as in compare_sr.py.
 The idea was picked from a screen of 20 values on these same students, so this CV is optimistic (new seeds do not fix that).
   [SEEDS=0,1,2 ARMS=base,adj,raw SEGMENTS=1 PRINT_R2=1] python wild-features/compare_said.py <data_dir> <forced_dir> <kid_dir>
@@ -35,6 +36,11 @@ def said(tr, x, index):
             x.k_n.groupby(by).mean().rename("said_raw").to_frame().reindex(index))
 
 
+def ktea_only(adj, ktea3):
+    v = adj.said_adj.where(ktea3.astype(bool))
+    return v.fillna(v.mean()).rename("said_ktea3").to_frame()
+
+
 def main():
     d, fd, kd = (x.rstrip("/") + "/" for x in sys.argv[1:4])
     f0, _ = B.table(d, "train")
@@ -44,7 +50,7 @@ def main():
     adj, raw = said(x, x, f0.index)
     print(f"students {adj.said_adj.notna().sum()}/{len(adj)}; corr with outcome: "
           f"adj {adj.said_adj.corr(y):.3f} raw {raw.said_raw.corr(y):.3f}; adj/raw {adj.said_adj.corr(raw.said_raw):.3f}", flush=True)
-    variants = {"base": v4, "adj": v4.join(adj), "raw": v4.join(raw)}
+    variants = {"base": v4, "adj": v4.join(adj), "raw": v4.join(raw), "ktea": v4.join(ktea_only(adj, f0.ktea3))}
     orig = S.arm_tables
     S.arm_tables = lambda k, _, X, sr, y, a, b: orig("base", variants[k], X, sr, y, a, b)
     os.environ.setdefault("ARMS", "base,adj,raw")
