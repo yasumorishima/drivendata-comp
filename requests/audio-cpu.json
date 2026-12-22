@@ -1,7 +1,10 @@
 {
- "memo": "Wild Features #30：子どもの音声モデルの中間表現（4 層）を全音声で取る",
+ "memo": "Wild Features #30：子どもの音声モデルの中間表現（4 層）を全音声で取る（s3 のやり直し：runner が途中で落ちた）",
  "data": "wild-features",
  "script": "wild-features/kid_emb.py",
  "out_name": "wf-kid-emb-v1",
- "splits": "train test"
+ "splits": "train test",
+ "shards": [
+  3
+ ]
 }
