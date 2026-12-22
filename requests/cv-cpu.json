@@ -1,11 +1,12 @@
 {
- "memo": "Wild Features #29：表用の学習済みモデルを増やす（TabICL v2・TabDPT、列は v5 のまま。seed 0〜2 が主、3〜5 は再現）",
+ "memo": "Wild Features #27：声に出した音の量（ktea3 だけ）を v7 の上で比べ直す",
  "data": "wild-features",
- "script": "wild-features/compare_tfm.py",
+ "script": "wild-features/compare_v7.py",
  "feats": {
-  "forced": "kout-forced-v1"
+  "forced": "kout-forced-v1",
+  "kid": "kout-kid-phone-v1"
  },
- "args": "forced",
+ "args": "forced kid",
  "seeds": "0 1 2 3 4 5",
  "env": {},
  "segments": true
