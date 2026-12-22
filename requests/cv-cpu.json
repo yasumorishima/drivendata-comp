@@ -1,4 +1,4 @@
-{"memo": "Wild Features #23：deletion の音素ごとの合い方を v5 に足す（shape・word）",
- "data": "wild-features", "script": "wild-features/compare_phone.py",
- "feats": {"forced": "kout-forced-v1", "phone": "kout-phone-ctc-v1"}, "args": "forced phone",
- "seeds": "0 1 2", "env": {"ARMS": "base,shape,word"}, "segments": true}
+{"memo": "Wild Features #24：子どもの音声モデルの近さ（同じ項目・同じ正誤の子と比べた q）を v5 に足す",
+ "data": "wild-features", "script": "wild-features/compare_kid.py",
+ "feats": {"forced": "kout-forced-v1", "kid": "kout-kid-phone-v1"}, "args": "forced kid",
+ "seeds": "0 1 2", "env": {"ARMS": "base,pool1,task3"}, "segments": true}
