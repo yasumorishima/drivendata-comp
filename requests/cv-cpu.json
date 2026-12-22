@@ -1,5 +1,5 @@
 {
- "memo": "Wild Features #30：子どもの音声モデルの中間表現から学習した 1 列を v7 に足す（adj が主、seed 0〜2、3〜5 は再現）",
+ "memo": "Wild Features #30：子どもの音声モデルの中間表現から学習した 1 列を v7 に足す（adj が主、seed 0〜2、3〜5 は再現。20 本そろって回し直し）",
  "data": "wild-features",
  "script": "wild-features/compare_kemb.py",
  "feats": {
