@@ -1,15 +1,15 @@
 {
- "memo": "Wild Features #27：声に出した音の量を ktea3 の生徒にだけ効かせる（seed 0〜2 が主、3〜5 は再現）",
+ "memo": "Wild Features #28：文の復唱の余分な音（e_ins）を v5 に足す（seed 0〜2 が主、3〜5 は再現）",
  "data": "wild-features",
- "script": "wild-features/compare_said.py",
+ "script": "wild-features/compare_err.py",
  "feats": {
   "forced": "kout-forced-v1",
-  "kid": "kout-kid-phone-v1"
+  "read": "kout-wf-kid-read-v1"
  },
- "args": "forced kid",
+ "args": "forced read",
  "seeds": "0 1 2 3 4 5",
  "env": {
-  "ARMS": "base,ktea"
+  "ARMS": "base,ins"
  },
  "segments": true
 }

@@ -3,3 +3,5 @@ scikit-learn
 torch
 tabpfn==2.0.9
 pyarrow
+transformers
+soundfile
