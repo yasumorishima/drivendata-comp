@@ -67,9 +67,12 @@ fetch() {  # asset-id out-file   (curl: release files are served from another ho
 while read -r aid size n; do
   [ -n "${aid:-}" ] || continue
   out="$ENVD/dl/$n"
-  if [ -f "$out" ] && [ "$(stat -c %s "$out")" = "$size" ]; then continue; fi
+  # up to date = same size and same asset id (an asset uploaded again gets a new id); large files without an id are kept
+  if [ -f "$out" ] && [ "$(stat -c %s "$out")" = "$size" ]; then
+    if [ "$(cat "$out.id" 2>/dev/null || true)" = "$aid" ] || { [ ! -f "$out.id" ] && [ "$size" -gt 1000000 ]; }; then continue; fi
+  fi
   echo "downloading $n ($((size/1024/1024)) MB)"
-  fetch "$aid" "$out"
+  fetch "$aid" "$out" && echo "$aid" > "$out.id"
 done <<< "$names"
 
 # join parts, check hashes, place under data/<name>/
@@ -80,7 +83,10 @@ for sums in "$ENVD"/dl/*__SHA256SUMS.txt; do
   while read -r h base; do
     f="${base#${comp}__}"
     dst="$ENVD/data/$comp/$f"
-    if [ -f "$dst" ] && [ -f "$dst.ok" ]; then continue; fi
+    if [ -f "$dst" ] && [ -f "$dst.ok" ]; then  # .ok holds the hash; an older empty .ok is checked once
+      [ -s "$dst.ok" ] || sha256sum "$dst" | cut -d' ' -f1 > "$dst.ok"
+      [ "$(cat "$dst.ok")" = "$h" ] && continue
+    fi
     if ls "$ENVD/dl/$base".part* > /dev/null 2>&1; then
       cat "$ENVD/dl/$base".part* > "$dst"
     elif [ -f "$ENVD/dl/$base" ]; then
@@ -88,7 +94,7 @@ for sums in "$ENVD"/dl/*__SHA256SUMS.txt; do
     else
       echo "missing $base"; continue
     fi
-    echo "$h  $dst" | sha256sum -c --quiet - && touch "$dst.ok" && echo "ok $comp/$f"
+    echo "$h  $dst" | sha256sum -c --quiet - && echo "$h" > "$dst.ok" && echo "ok $comp/$f"
   done < "$sums"
 done
 
