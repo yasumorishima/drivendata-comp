@@ -1,0 +1,59 @@
+"""Wild Features v7: the v5 columns, equal average of four learners (issue #29).
+
+Ridge, TabPFN v2 (tabpfn==2.0.9), TabICL v2 (tabicl==2.2.1, BSD-3) and TabDPT (tabdpt==1.3.2, Apache-2.0), all with
+default settings. CV vs v5 (compare_tfm.py, same run): seeds 0-2 +0.0079, 90% [+0.0029, +0.0129], p 0.007; seeds 3-5
++0.0080, p 0.003; both instruments up; school-grouped 0.160 -> 0.169. Built with PriorLabs-TabPFN (TabPFN v2 weights).
+Each test student is predicted from their own row and the training rows only. TabICL and TabDPT get the rows in one call
+for speed; test rows do not see each other, and the script checks that against one-row calls before it writes.
+  python wild-features/v7.py submit <data_dir> <out.csv>
+Prints aggregates only (the repo and the Actions logs are public).
+"""
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import baseline as B  # noqa: E402
+import compare_item as I  # noqa: E402
+import compare_tfm as T  # noqa: E402
+import v3  # noqa: E402
+import v4  # noqa: E402
+
+
+def main():
+    mode, d = sys.argv[1], sys.argv[2].rstrip("/") + "/"
+    assert mode == "submit"
+    ftr = v4.table(d, "train")
+    y = pd.read_csv(d + "train_labels.csv").set_index("subject_id").outcome_score.reindex(ftr.index)
+    assert y.notna().all()
+    fte = v4.table(d, "test").reindex(columns=ftr.columns)
+    xtr, items = I.item_rows(d, "train")
+    xte, _ = I.item_rows(d, "test", items)
+    X = pd.concat([xtr.reindex(ftr.index), xte.reindex(fte.index)]).fillna(0)
+    assert X.index.is_unique
+    ca, cb = I.ridge_col(X, y, ftr.index, fte.index, list(X.columns), "item_all")
+    ftr, fte = ftr.join(ca), fte.join(cb)
+    assert ftr.item_all.notna().all() and fte.item_all.notna().all()
+    p = {"ridge": B.fit_predict(ftr, y, fte), "tabpfn": v3.one_by_one(ftr, y, fte)}
+    for n, f in (("icl", T.icl), ("dpt", T.dpt)):
+        g = f(ftr, y)
+        p[n] = g(fte)
+        one = np.array([g(fte.iloc[[i]])[0] for i in range(0, len(fte), 90)])
+        gap = np.abs(one - p[n][::90]).max()
+        assert gap < 0.01, f"{n}: test rows influence each other ({gap})"
+        print(f"{n}: one-row check on {len(one)} students, max diff {gap:.1e}", flush=True)
+    p = pd.DataFrame(p, index=fte.index)
+    q = p.mean(axis=1)
+    assert np.isfinite(p.to_numpy()).all() and len(q) == len(fte)
+    sub = pd.read_csv(d + "submission_format.csv")
+    sub["outcome_score"] = q.reindex(sub.subject_id).to_numpy()
+    assert sub.outcome_score.notna().all()
+    sub.to_csv(sys.argv[3], index=False)
+    print(f"wrote {len(sub)} rows; cols {fte.shape[1]}; mean {q.mean():.2f} sd {q.std():.2f}; train mean {y.mean():.2f}")
+    print(p.assign(v5=(p.ridge + p.tabpfn) / 2, v7=q).corr().round(3).to_string())
+
+
+if __name__ == "__main__":
+    main()
