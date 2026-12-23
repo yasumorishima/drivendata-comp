@@ -42,6 +42,9 @@ def fit_predict(parts, y):
     for kind, a, b in parts:
         if kind == "rbf":
             K.append((kind, dist(a, a), dist(b, a)))
+        elif kind == "same":  # RBF within one instrument only (instgp.py)
+            from instgp import dist_same
+            K.append(("rbf", dist_same(a, a), dist_same(b, a)))
         else:
             k = sum(u @ u.T / u.shape[1] for u in a) / len(a)
             q = sum(v @ u.T / u.shape[1] for u, v in zip(a, b)) / len(a)
