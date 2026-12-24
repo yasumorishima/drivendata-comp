@@ -115,6 +115,13 @@ def download_data(page, comp_id: int, slug: str, track_dir: Path):
         print(f"  [{i+1}/{len(unique)}] Downloading" + ("" if QUIET else f": {text or href[:60]}"))
 
         try:
+            if re.search(r"\.json(\?|$)", href, re.I):  # the browser opens JSON instead of downloading it: fetch it directly
+                r = page.context.request.get(href if href.startswith("http") else BASE_URL + href, timeout=60000)
+                assert r.ok, f"HTTP {r.status}"
+                (track_dir / Path(href.split("?")[0]).name).write_bytes(r.body())
+                print("    OK")
+                success_count += 1
+                continue
             with page.expect_download(timeout=int(os.environ.get("DD_DL_TIMEOUT", "300")) * 1000) as download_info:
                 elem.click()
             download = download_info.value
