@@ -16,6 +16,7 @@ name: Kaggle Run
 
 on:
   push:
+    branches-ignore: [master]  # merging into master must not replay old requests
     paths:
       - 'requests/kaggle-run.json'
 

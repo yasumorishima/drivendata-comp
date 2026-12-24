@@ -10,6 +10,7 @@ name: TF on CPU
 
 on:
   push:
+    branches-ignore: [master]  # merging into master must not replay old requests
     paths:
       - 'requests/tf-cpu.json'
 

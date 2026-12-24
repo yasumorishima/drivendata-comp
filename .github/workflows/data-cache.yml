@@ -27,6 +27,7 @@ on:
         required: false
         type: string
   push:
+    branches-ignore: [master]  # merging into master must not replay old requests
     paths:
       - 'requests/data-cache.json'
 

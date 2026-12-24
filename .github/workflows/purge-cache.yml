@@ -6,6 +6,7 @@ name: Purge Cache
 
 on:
   push:
+    branches-ignore: [master]  # merging into master must not replay old requests
     paths:
       - 'requests/purge-cache.json'
 

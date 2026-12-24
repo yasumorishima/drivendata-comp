@@ -5,6 +5,7 @@ name: Cleanup Artifacts
 
 on:
   push:
+    branches-ignore: [master]  # merging into master must not replay old requests
     paths:
       - 'requests/cleanup-artifacts.json'
 

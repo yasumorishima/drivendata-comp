@@ -5,6 +5,7 @@ name: LLM on CPU merge
 
 on:
   push:
+    branches-ignore: [master]  # merging into master must not replay old requests
     paths:
       - 'requests/llm-cpu-merge.json'
 

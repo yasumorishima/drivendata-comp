@@ -18,6 +18,7 @@ name: Submit Prediction
 
 on:
   push:
+    branches-ignore: [master]  # merging into master must not replay old requests
     paths:
       - 'requests/submit.json'
 
