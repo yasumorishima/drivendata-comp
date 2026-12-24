@@ -1,0 +1,34 @@
+name: Purge Cache
+
+# 下書きリリース data-cache から、指定した名前の添付だけを消す（cloud からは消せないので Actions で消す）。
+# 起動: requests/purge-cache.json を push。{"memo": "...", "names": "<name の正規表現（全体一致）>", "expect": 消える件数}
+#   添付名は <name>__<file>。件数が expect と違えば何も消さない。🔴 ログには件数だけ出す（公開なので添付名を出さない）。
+
+on:
+  push:
+    paths:
+      - 'requests/purge-cache.json'
+
+permissions:
+  contents: write
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: repos/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          re=$(jq -r .names requests/purge-cache.json); want=$(jq -r .expect requests/purge-cache.json)
+          id=$(gh api "$R/releases?per_page=100" --jq '.[]|select(.draft and .tag_name=="data-cache")|.id')
+          list() { gh api --paginate "$R/releases/$id/assets?per_page=100" --jq '.[]|[.id,.name]|@tsv'; }
+          list > "$RUNNER_TEMP/all"
+          awk -F'\t' -v re="^($re)\$" '{n=$2; sub(/__.*/,"",n); if (n ~ re) print $1}' "$RUNNER_TEMP/all" > "$RUNNER_TEMP/del"
+          echo "assets $(wc -l < "$RUNNER_TEMP/all"), matching $(wc -l < "$RUNNER_TEMP/del"), expected $want"
+          [ "$(wc -l < "$RUNNER_TEMP/del")" = "$want" ] || { echo "::error::count differs, nothing deleted"; exit 1; }
+          while read -r a; do gh api -X DELETE "$R/releases/assets/$a" > /dev/null; done < "$RUNNER_TEMP/del"
+          list > "$RUNNER_TEMP/left"; echo "left $(wc -l < "$RUNNER_TEMP/left")"
