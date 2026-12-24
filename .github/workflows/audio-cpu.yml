@@ -28,6 +28,10 @@ jobs:
       shards: ${{ steps.s.outputs.shards }}
     steps:
       - uses: actions/checkout@v4
+      - name: Refuse K-12 competition data
+        # 2026-12-23 organizers: competition data may not be uploaded to third-party services that retain it
+        run: |
+          if [ "$(jq -r .data requests/audio-cpu.json)" = wild-features ]; then echo "::error::outputs of this competition must not be stored in data-cache"; exit 1; fi
       - id: s
         run: echo "shards=$(jq -c '.shards // [range(20)]' requests/audio-cpu.json)" >> "$GITHUB_OUTPUT"
 

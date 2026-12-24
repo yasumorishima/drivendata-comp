@@ -51,6 +51,14 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Refuse K-12 competition data
+        # 2026-12-23 organizers: competition data may not be uploaded to third-party services that retain it
+        run: |
+          c="${COMPS_INPUT:-$(jq -c .competitions requests/data-cache.json)}"
+          if echo "$c" | grep -q k12-ai-infrastructure; then echo "::error::this competition's data must not be stored in data-cache"; exit 1; fi
+        env:
+          COMPS_INPUT: ${{ inputs.competitions }}
+
       - name: Install Playwright
         run: |
           pip install --quiet playwright

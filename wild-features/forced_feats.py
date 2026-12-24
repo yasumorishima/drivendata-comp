@@ -7,7 +7,7 @@ Whisper base.en (MIT weights, transformers, CPU). For each clip on its own:
   f_rank   rank of the expected word among those candidates (0 = best), divided by the number of candidates
 The score of a clip depends only on that clip and its expected word (no test statistics, no other clips).
 Words and transcripts are not written anywhere; the output keeps filename + the four numbers.
-  [SHARD=k/n THREADS=t] python wild-features/forced_feats.py <audio_dir> <clip_metadata.csv> <train_clip_metadata.csv> <out.parquet> [limit]
+  [SHARD=k/n THREADS=t FORCED_TASKS=deletion] python wild-features/forced_feats.py <audio_dir> <clip_metadata.csv> <train_clip_metadata.csv> <out.parquet> [limit]
 """
 import os
 import sys
@@ -19,7 +19,7 @@ import soundfile as sf
 import torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
-TASKS = ("blending", "deletion")
+TASKS = tuple(os.environ.get("FORCED_TASKS", "blending deletion").split())
 NAME = os.environ.get("WHISPER_NAME", "openai/whisper-base.en")
 
 
@@ -34,17 +34,23 @@ def seq_logprobs(model, enc, prompt, cands):
         out = model.model.decoder(input_ids=torch.tensor([prompt]), encoder_hidden_states=enc, use_cache=True)
         first = torch.log_softmax(model.proj_out(out.last_hidden_state[:, -1]), -1)[0]
         cache = out.past_key_values
-        n, L = len(cands), max(len(c) for c in cands)
-        cache.batch_repeat_interleave(n)
-        ids = torch.zeros((n, L), dtype=torch.long)
-        mask = torch.zeros((n, L), dtype=torch.bool)
+        L = max(len(c) for c in cands)
+        ids = torch.zeros((len(cands), L), dtype=torch.long)
+        mask = torch.zeros((len(cands), L), dtype=torch.bool)
         for i, c in enumerate(cands):
             ids[i, :len(c)] = torch.tensor(c)
             mask[i, :len(c)] = True
-        rest = model.model.decoder(input_ids=ids, encoder_hidden_states=enc.expand(n, -1, -1), past_key_values=cache,
-                                   use_cache=True).last_hidden_state
-        lp = torch.log_softmax(model.proj_out(rest), -1)
-    tok_lp = torch.cat([first[ids[:, :1]], lp[:, :-1].gather(-1, ids[:, 1:].unsqueeze(-1)).squeeze(-1)], 1) * mask
+        tok_lp = torch.zeros((len(cands), L))
+        tok_lp[:, 0] = first[ids[:, 0]]
+        more = mask.sum(1) > 1  # a one-token candidate is fully scored by the first step
+        if more.any():
+            n = int(more.sum())
+            cache.batch_repeat_interleave(n)
+            rest = model.model.decoder(input_ids=ids[more, :-1], encoder_hidden_states=enc.expand(n, -1, -1),
+                                       past_key_values=cache, use_cache=True).last_hidden_state
+            lp = torch.log_softmax(model.proj_out(rest), -1)
+            tok_lp[more, 1:] = lp.gather(-1, ids[more, 1:].unsqueeze(-1)).squeeze(-1)
+        tok_lp *= mask
     return (tok_lp.sum(1) / mask.sum(1)).numpy()
 
 

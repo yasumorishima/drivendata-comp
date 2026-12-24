@@ -10,6 +10,8 @@ name: Submit Prediction
 #   script は `python <script> submit <data_dir> <out.csv>` で予測を書くこと。
 #   K-12 AI Infrastructure Platform のコンペは "base_url": "https://platform.k12-ai-infrastructure.org" を足す
 #   （同じ Secrets でログイン、ログに URL を出さない）。
+#   🔴 base_url 付きのときはデータを data-cache から取らず、毎回サイトから runner に直接落とす。"feats" のスクリプト
+#   （`python <feats> <data_dir>`）が音声の値もその場で作る。どこにも保存せず、runner ごと消える（運営の 12-23 の回答）。
 #   requirements は <script と同じフォルダ>/requirements.txt があれば入れる。
 # 結果: <comp フォルダ>/results/submissions.md に 1 行追記して push、画面は data-cache の submit-<slug>__*。
 # 🔴 提出は 1 日の上限を使う。1 本ずつ、前の結果を見てから次を出す（CLAUDE.md）。
@@ -29,7 +31,7 @@ concurrency:
 jobs:
   submit:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -42,13 +44,14 @@ jobs:
       - name: Read request
         run: |
           set -euo pipefail
-          for k in memo comp data script; do
+          for k in memo comp data script; do  # with base_url, data = the folder name only
             v=$(jq -r --arg k "$k" '.[$k] // empty' requests/submit.json)
             [ -n "$v" ] || { echo "::error::requests/submit.json needs $k"; exit 1; }
             { echo "REQ_${k^^}<<EOF"; echo "$v"; echo "EOF"; } >> "$GITHUB_ENV"
           done
           echo "DD_BASE_URL=$(jq -r '.base_url // "https://www.drivendata.org"' requests/submit.json)" >> "$GITHUB_ENV"
           echo "DD_QUIET=$(jq -r 'if .base_url then 1 else 0 end' requests/submit.json)" >> "$GITHUB_ENV"
+          echo "REQ_FEATS=$(jq -r '.feats // empty' requests/submit.json)" >> "$GITHUB_ENV"
           echo "SLUG=$(basename "$(jq -r .comp requests/submit.json)")" >> "$GITHUB_ENV"
 
       - name: Install
@@ -58,11 +61,25 @@ jobs:
           [ -f "$req" ] && pip install --quiet -r "$req"
           python -m playwright install --with-deps chromium
 
+      - name: Data straight from the platform (kept on this runner only)
+        if: env.DD_QUIET == '1'
+        env:
+          DRIVENDATA_EMAIL: ${{ secrets.DRIVENDATA_EMAIL }}
+          DRIVENDATA_PASSWORD: ${{ secrets.DRIVENDATA_PASSWORD }}
+        run: |
+          set -euo pipefail
+          DD_DL_TIMEOUT=1800 DOWNLOAD_DIR="$RUNNER_TEMP/env/data" \
+            DD_COMPETITIONS="$(jq -c '[{name: .data, id: (.comp | split("/")[2] | tonumber), slug: (.comp | split("/")[3])}]' requests/submit.json)" \
+            python scripts/download_data.py
+
+      - name: Features (kept on this runner only)
+        if: env.DD_QUIET == '1' && env.REQ_FEATS != ''
+        run: python "$REQ_FEATS" "$RUNNER_TEMP/env/data/$REQ_DATA"
+
       - name: Make prediction
         run: |
           set -euo pipefail
-          DD_REPO="${{ github.repository }}" DD_ENV="$RUNNER_TEMP/env" bash tools/cloud_setup.sh $REQ_DATA > "$RUNNER_TEMP/setup.log" 2>&1 || { [ "$DD_QUIET" = 1 ] || cat "$RUNNER_TEMP/setup.log"; exit 1; }
-          [ "$DD_QUIET" = 1 ] || cat "$RUNNER_TEMP/setup.log"
+          [ "$DD_QUIET" = 1 ] || DD_REPO="${{ github.repository }}" DD_ENV="$RUNNER_TEMP/env" bash tools/cloud_setup.sh $REQ_DATA
           python "$REQ_SCRIPT" submit "$RUNNER_TEMP/env/data/${REQ_DATA%% *}" "$RUNNER_TEMP/submission.csv"
           echo "submission: $(wc -l < "$RUNNER_TEMP/submission.csv") lines, $(wc -c < "$RUNNER_TEMP/submission.csv") bytes"
 
@@ -81,7 +98,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          DD_REPO="${{ github.repository }}" bash tools/local_push.sh "submit-$SLUG" out > /dev/null || true
+          [ "$DD_QUIET" = 1 ] || DD_REPO="${{ github.repository }}" bash tools/local_push.sh "submit-$SLUG" out > /dev/null || true
           dir="$(dirname "$REQ_SCRIPT")/results"; mkdir -p "$dir"
           f="$dir/submissions.md"
           [ -f "$f" ] || printf '# 提出の記録（Submit Prediction が追記）\n\n| 日時 (UTC) | commit | script | 結果 | memo |\n|---|---|---|---|---|\n' > "$f"

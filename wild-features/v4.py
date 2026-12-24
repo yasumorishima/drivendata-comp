@@ -7,7 +7,7 @@ CV vs v3 (same run): seeds 0-2 +0.0089 (p 0.036); re-run on unused seeds 3-5 +0.
 p 0.0005, 13/15; school-grouped 0.149 -> 0.162; both instruments >= v3.
 Each test student is predicted on its own (one row per predict call; training rows are the only context).
   python wild-features/v4.py submit <data_dir> <out.csv>
-The forced scores sit next to <data_dir> in kout-forced-v1-s*/ (train.parquet, test.parquet).
+The forced scores sit next to <data_dir> in forced-fresh/ (fresh.py) or kout-forced-v1-s*/ (train.parquet, test.parquet).
 Prints aggregates only (the repo and the Actions logs are public).
 """
 import glob
@@ -25,8 +25,11 @@ COLS = ["f_post", "f_gap"]
 
 
 def forced(d, part):
-    fs = sorted(glob.glob(os.path.join(os.path.dirname(d.rstrip("/")), "kout-forced-v1-s*", f"{part}.parquet")))
-    assert len(fs) == 20, f"expected 20 shards, found {len(fs)}"
+    top = os.path.dirname(d.rstrip("/"))
+    fs = [os.path.join(top, "forced-fresh", f"{part}.parquet")]  # made on this machine by fresh.py
+    if not os.path.exists(fs[0]):
+        fs = sorted(glob.glob(os.path.join(top, "kout-forced-v1-s*", f"{part}.parquet")))
+        assert len(fs) == 20, f"expected 20 shards, found {len(fs)}"
     a = pd.concat([pd.read_parquet(f) for f in fs])
     c = pd.read_csv(f"{d}{part}_clip_metadata.csv")[["filename", "subject_id", "task"]]
     c = c[c.task == "deletion"]

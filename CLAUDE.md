@@ -163,7 +163,10 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 - **12-24（毎日の Routine）：3 本出して最高は 0.3760 のまま（194 位、15 位は 0.4382）。** v13 = v8:dpt 0.3684、v14 = v8:ridge+gp 0.3273、v15 = v5:tabpfn+icl 0.3711。v5 の列の版は式どおり 0.37 前後、gp と said_ktea3 の組だけが低い。
   - #35（学習の点から学校ごとの差を取り除く、`school_adj.py`）は捨てた（v7 の上で −0.0027、p 0.96、5/15）。表で説明したあとの学校の差は sd 0〜1.7 と小さい。
   - 次は queue.md の 7〜11 番（5 本、12-26 に尽きる）。そのあとは新しい部品が無ければ出さない。
-- 🔴 **12-24：データの置き場所の確認待ちで、Wild Features の提出と data-cache への追加を止めている。** 運営が 12-23 に「データを保持する第三者サービスに上げてはいけない（Kaggle・Colab は不可）」と答えた。GitHub の下書きリリースがこれに当たるかが未解決（`notes/wild-features/rules.md` の「データの置き場所」）。**このコンペでは Kaggle の GPU・TPU も使わない。** 再開は運営の答えと user の判断のあと。毎日の Routine でも、それまで提出しない。
+- 🔴 **12-24：Wild Features のデータは GitHub に置かない（運営の 12-23 の回答）。** 提出のときは `Submit Prediction` が毎回コンペのサイトから runner に直接落とし、音声の値も `wild-features/fresh.py` でその場で作り、終われば runner ごと消える（`requests/submit.json` は `"data": "wild-features"`・`"feats": "wild-features/fresh.py"`・`base_url` 付き）。**`Data Cache`・`Audio on CPU`・Kaggle の GPU・TPU はこのコンペでは使わない**（前の 2 つは止める確認を入れた）。
+  - 12-24 user「提出上書きすればいい」：運営の返事を待たず、新しい仕組みで同じ版（まず v12 = v5:tabpfn+dpt）を出し直してから続きを出す。運営に確認の文を送ったかは user から聞いていない。
+  - data-cache に残っているこのコンペの分（`wild-features`・`kout-forced*`・`kout-kid*`・`kout-wf-*`・`kout-emb-v1`・`kout-phone-ctc*`）は、user の了承が出たら消す。それまで読みにも行かない。
+  - 手元の CV はいまのコンテナにあるデータで続けられる。コンテナが新しくなったら手元のデータは無くなるので、`CV on CPU` を同じ「直接落とす」形に直して回す（まだ直していない）。
 
 ## 以前（12-05 まで）
 
