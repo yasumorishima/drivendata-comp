@@ -261,7 +261,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
    - 狙いどころ：人の 0/1 採点の外にある情報（惜しい答え・どこで崩れたか）。採点の平均を言い直すだけの列は効かない。
    - 書き起こしの細かい形（#5）は 12-22 に閉じた（#24 と同じ種類）。音声の埋め込み（#3）は 12-04 に捨てた。
    - 提出は `requests/submit.json`（`base_url` 付き）で 1 本ずつ、1 日 3 本まで（UTC で日が変わると戻る）。出してよい条件は上の「次の作業」と 12-22 の方針。
-2. この branch を master に入れる（issue #8、user の了承待ち）。
+2. この branch は 12-24（UTC）に master へ入れた（PR #2、merge commit a34330e、PC のセッションが実行。issue #8 は閉じた）。作業は続けてこの branch で行う。次に入れるときも squash ではなく merge commit。push で動くワークフローを足すときは `branches-ignore: [master]` を付ける（付けないと、master に入れたとき古い依頼が動き直す）。
 
 ## commit のルール
 
