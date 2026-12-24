@@ -1,0 +1,136 @@
+name: LLM on CPU
+
+# Kaggle の GPU 枠が尽きたとき用：llama.cpp（4bit GGUF）で LLM 生成を Actions の CPU ランナー 20 本に分けて回す。
+# 起動: requests/llm-cpu.json を push。
+#   {"memo": "...", "dataset": "yasunorim/dd-whats-up-docs-input", "script": "whats-up-docs/llm/cpu_generate.py",
+#    "out_name": "llm-cpu-v1"}
+#   入力は Kaggle dataset の material.csv（Kaggle Run と同じもの）。
+#   "prep": "whats-up-docs/llm/select_prep.py", "prep_data": "whats-up-docs kout-llm-cpu-v1" を付けると、
+#   代わりに prep job が data-cache から入力を作る（`python <prep> <data_dir> material.csv`）。
+# 出力: data-cache の kout-<out_name>__preds.csv（paper_id, split, llm）。この repo は公開なので標準ランナーは無料。
+
+on:
+  push:
+    branches-ignore: [master]  # merging into master must not replay old requests
+    paths:
+      - 'requests/llm-cpu.json'
+
+permissions:
+  contents: write
+  actions: write   # merge が自分の成果物を消す（公開 repo の成果物は誰でも落とせる）
+
+concurrency:
+  group: llm-cpu
+  cancel-in-progress: false
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build input from data-cache
+        run: |
+          set -euo pipefail
+          prep=$(jq -r '.prep // empty' requests/llm-cpu.json)
+          mkdir -p in
+          if [ -z "$prep" ]; then echo "no prep: gen uses the Kaggle dataset"; touch in/none; exit 0; fi
+          pip install --quiet pandas numpy scikit-learn lightgbm
+          DD_REPO="${{ github.repository }}" DD_ENV="$RUNNER_TEMP/env" bash tools/cloud_setup.sh $(jq -r .prep_data requests/llm-cpu.json)
+          data=$(jq -r .prep_data requests/llm-cpu.json); data=${data%% *}
+          python "$prep" "$RUNNER_TEMP/env/data/$data" in/material.csv
+          # 入力は論文の文を含むので、公開の成果物ではなく非公開の data-cache に置く
+          DD_REPO="${{ github.repository }}" bash tools/local_push.sh "kin-$(jq -r .out_name requests/llm-cpu.json)" in
+
+  gen:
+    needs: prep
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install
+        run: |
+          pip install --quiet 'kaggle==2.0.0' 'kagglesdk==0.1.15' pandas huggingface_hub
+          pip install --quiet llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+          mkdir -p ~/.kaggle
+          python -c "import json,os; json.dump({'username': os.environ['U'], 'key': os.environ['K']}, open(os.path.expanduser('~/.kaggle/kaggle.json'), 'w'))"
+          chmod 600 ~/.kaggle/kaggle.json
+        env:
+          U: ${{ secrets.KAGGLE_USERNAME }}
+          K: ${{ secrets.KAGGLE_KEY }}
+      - name: Generate
+        run: |
+          set -euo pipefail
+          if [ -n "$(jq -r '.prep // empty' requests/llm-cpu.json)" ]; then
+            n="kin-$(jq -r .out_name requests/llm-cpu.json)"
+            DD_REPO="${{ github.repository }}" DD_ENV="$RUNNER_TEMP/env" bash tools/cloud_setup.sh "$n"
+            mkdir -p in && cp "$RUNNER_TEMP/env/data/$n/material.csv" in/; else
+            kaggle datasets download "$(jq -r .dataset requests/llm-cpu.json)" -p in --unzip; fi
+          skip=$(jq -r '.skip_from // empty' requests/llm-cpu.json)   # e.g. "kout-llm-cpu-v1": only the papers missing there
+          if [ -n "$skip" ]; then DD_REPO="${{ github.repository }}" DD_ENV="$RUNNER_TEMP/env" bash tools/cloud_setup.sh "$skip"; fi
+          python "$(jq -r .script requests/llm-cpu.json)" in/material.csv ${{ matrix.shard }} 20 "shard-${{ matrix.shard }}.csv" \
+            "$RUNNER_TEMP/env/data/$skip/preds.csv"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard-${{ matrix.shard }}.csv
+          retention-days: 3
+
+  merge:
+    needs: gen
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pandas
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+      - name: Merge and hand over
+        run: |
+          set -euo pipefail
+          name=$(jq -r .out_name requests/llm-cpu.json)
+          skip=$(jq -r '.skip_from // empty' requests/llm-cpu.json)
+          if [ -n "$skip" ]; then DD_REPO="${{ github.repository }}" DD_ENV="$HOME/drivendata-env" bash tools/cloud_setup.sh "$skip"; fi
+          mkdir -p kout
+          python - <<'PY'
+          import glob, pandas as pd
+          d = pd.concat([pd.read_csv(f) for f in glob.glob("shards/*/*.csv")], ignore_index=True)
+          import json, os
+          skip = json.load(open("requests/llm-cpu.json")).get("skip_from")
+          if skip:  # add the earlier run's papers
+              old = pd.read_csv(os.path.expanduser(f"~/drivendata-env/data/{skip}/preds.csv")).fillna("")
+              d = pd.concat([old[~old.paper_id.isin(d.paper_id)], d], ignore_index=True)
+          d.to_csv("kout/preds.csv", index=False)
+          print(d.split.value_counts().to_dict(), "rows", len(d))
+          open("kout/summary.txt", "w").write(f"rows {len(d)} {d.split.value_counts().to_dict()}\n")
+          PY
+          DD_REPO="${{ github.repository }}" bash tools/local_push.sh "kout-$name" kout
+          f=whats-up-docs/results/kernel-$name.md
+          { echo "# $name ($(date -u +%Y-%m-%dT%H:%MZ), commit ${GITHUB_SHA::7}, LLM on CPU)"; echo;
+            echo "memo: $(jq -r .memo requests/llm-cpu.json)"; echo; echo '```'; cat kout/summary.txt; echo '```'; } > "$f"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$f" && git commit -m "llm on cpu: $name" && (git push || (git pull --rebase && git push))
+          for a in $(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?per_page=100" --jq '.artifacts[].id'); do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$a"; done   # shard はもう data-cache にある

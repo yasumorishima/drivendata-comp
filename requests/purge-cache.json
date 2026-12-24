@@ -1,0 +1,5 @@
+{
+ "memo": "Wild Features の配布データと音声から作った値を消す（12-24 user 了承）",
+ "names": "wild-features|kout-(forced-v1|forced-sent-v1|forced-small-v1|kid-phone-v1|phone-ctc-v1|emb-v1|wf-kid-emb-v1|wf-kid-read-v1)-s[0-9]+",
+ "expect": 491
+}
