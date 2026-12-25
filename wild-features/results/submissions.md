@@ -17,3 +17,4 @@
 | 2026-12-24T00:17Z | 9f8cf8e | `wild-features/variant.py` | rc=0 latest 0.3273 / best 0.3760 / rank #194 / left 1/3 / LB #1 0.5220 / #15 0.4382 | Wild Features v14 = v8:ridge+gp：v8 の列で Ridge とガウス過程の平均。CV 0.2460（v7 は 0.2417、said_ktea3 の列なので約 0.01 甘いと見る）、v7 との相関 0.962  |
 | 2026-12-24T00:25Z | b12ef8e | `wild-features/variant.py` | rc=0 latest 0.3711 / best 0.3760 / rank #194 / left 0/3 / LB #1 0.5220 / #15 0.4382 | Wild Features v15 = v5:tabpfn+icl：v5 の列で TabPFN v2 と TabICL v2 の平均。CV 0.2426（v7 は 0.2417）、v7 との相関 0.995  |
 | 2026-12-24T05:18Z | ddaa9b6 | `wild-features/variant.py` | rc=2 latest 0.3711 / best 0.3760 / rank #195 / left 0/3 / LB #1 ? / #15 ? | Wild Features v12 の出し直し = v5:tabpfn+dpt：データを毎回サイトから落とす仕組みで同じ予測を出す  |
+| 2026-12-25T01:37Z | ed8278d | `wild-features/variant.py` | rc=0 latest 0.3764 / best 0.3764 / rank #199 / left 2/3 / LB #1 0.5220 / #15 0.4423 | Wild Features v12 の出し直し（v5:tabpfn+dpt、CV 0.2391）：データを毎回サイトから落とす仕組みで同じ予測  |
