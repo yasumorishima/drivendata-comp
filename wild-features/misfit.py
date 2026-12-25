@@ -6,6 +6,8 @@ A student's ability is fitted from their own answers with those difficulties. Pr
   python wild-features/misfit.py <data_dir> <forced_dir> [seeds, e.g. 0,1,2]                    # Ridge stage
   python wild-features/misfit.py <data_dir> <forced_dir> <seed> <out_dir>                       # all four learners, saves
   python wild-features/misfit.py report <ans_dir> <out_dir> [seeds]                             # v7 + column - v7 (pool_ans.py folds)
+  python wild-features/misfit.py school <data_dir> <forced_dir> <out.parquet> <split> [split ...]   # unseen schools, both arms
+  python wild-features/misfit.py school-report <out.parquet> ...
 The saved predictions are per student: they stay outside the repo.
 """
 import os
@@ -21,8 +23,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import baseline as B  # noqa: E402
 import compare_item as I  # noqa: E402
 import pool  # noqa: E402
+import v4  # noqa: E402
 
 L = ["ridge", "tabpfn", "icl", "dpt"]
+V4 = v4.table  # kept here because variant.py puts table() in its place
 
 
 def difficulty(x):
@@ -141,5 +145,75 @@ def report():
         show(r[m], m)
 
 
+
+def column(M, tr, ktea3):
+    """The column every fold picked: blending slope, ktea3 only, scaled on tr; 0 = training mean, wj4 or not measurable."""
+    x = M.loc[:, M.loc[tr].notna().sum() > 0]
+    u = values(x, tr)["slope"].where(ktea3 == 1)
+    return ((u - u.loc[tr].mean()) / u.loc[tr].std()).fillna(0).rename("misfit")
+
+
+def table(d, part):
+    """v5's table + the column. Items, difficulties and scaling come from the training students; a test student's value
+    uses their own answers only."""
+    f = V4(d, part)
+    k = f if part == "train" else B.table(d, "train")[0]
+    M = {}
+    for q in {"train", part}:
+        c = pd.read_csv(f"{d}{q}_clip_metadata.csv")
+        c = c[c.item_score.notna() & (c.task == "blending")]
+        M[q] = c.pivot_table(index="subject_id", columns="expected_text", values="item_score").reindex((f if q == part else k).index)
+    if part == "train":
+        return f.join(column(M["train"], f.index, f.ktea3))
+    x = pd.concat([M["train"], M["test"].reindex(columns=M["train"].columns)])
+    assert x.index.is_unique
+    return f.join(column(x, k.index, pd.concat([k.ktea3, f.ktea3])).reindex(f.index))
+
+
+def school():
+    import compare_tfm as T
+    d, fd = (x.rstrip("/") + "/" for x in sys.argv[2:4])
+    f = pool.tables(d, fd, None, "v5")
+    y = pd.read_csv(d + "train_labels.csv").set_index("subject_id").outcome_score.reindex(f.index).astype(float)
+    g = pd.read_csv(d + "train_student_metadata.csv").set_index("subject_id").school_id.reindex(f.index)
+    X = I.item_rows(d, "train")[0].reindex(f.index).fillna(0)
+    c = pd.read_csv(d + "train_clip_metadata.csv")
+    c = c[c.item_score.notna() & (c.task == "blending")]
+    M = c.pivot_table(index="subject_id", columns="expected_text", values="item_score").reindex(f.index)
+    out = []
+    for s in map(int, sys.argv[5:]):  # same splits as school_split.py
+        u = np.random.default_rng(s).permutation(np.unique(g))
+        fold = g.map({k: i % 5 for i, k in enumerate(u)}).to_numpy()
+        o = pd.DataFrame({"split": s, "y": y, "school": pd.factorize(g)[0], "ktea3": f.ktea3}, index=f.index)
+        for i in range(5):
+            ia, ib = f.index[fold != i], f.index[fold == i]
+            ca, cb = I.item_cols("item1", X, y, ia, ib)
+            fa, fb, z = f.loc[ia].join(ca), f.loc[ib].join(cb), column(M, ia, f.ktea3)
+            for arm, (p, q) in {"v5": (fa, fb), "new": (fa.join(z), fb.join(z))}.items():
+                for m, v in T.predict(p, y[ia], q).items():
+                    o.loc[ib, f"{arm}:{m}"] = v
+            print("split", s, "fold", i, flush=True)
+        out.append(o.reset_index(drop=True).rename_axis("row").reset_index())
+    pd.concat(out).to_parquet(sys.argv[4])
+
+
+def school_report():
+    o = pd.concat([pd.read_parquet(p) for p in sys.argv[2:]]).sort_values(["split", "row"])
+    k, n = o.split.nunique(), o.row.nunique()
+    y, sch, kt = (o[c].to_numpy()[:n] for c in ("y", "school", "ktea3"))
+    a, b = (((o[[f"{x}:{m}" for m in L]].mean(axis=1) - o.y) ** 2).to_numpy().reshape(k, n) for x in ("v5", "new"))
+    ns, rng = sch.max() + 1, np.random.default_rng(0)
+    w = np.stack([np.bincount(rng.integers(0, ns, ns), minlength=ns)[sch] for _ in range(4000)]).astype(float)
+    for name, g in (("all", kt == kt), ("ktea3", kt == 1), ("wj4", kt == 0)):
+        tot = ((y[g] - y[g].mean()) ** 2).sum()
+        e, v = (a - b).mean(0) * g, w * g
+        z = v @ e / (v @ y ** 2 - (v @ y) ** 2 / np.maximum(v.sum(1), 1))
+        s = pd.Series(e[g]).groupby(sch[g]).sum().sort_values(ascending=False)
+        print(f"{name:5s} v7 {1 - a[:, g].sum(1).mean() / tot:.4f} diff {e.sum() / tot:+.4f} "
+              f"schools resampled 90% [{np.nanquantile(z, .05):+.4f}, {np.nanquantile(z, .95):+.4f}] by split "
+              f"{np.round((a - b)[:, g].sum(1) / tot, 4)} schools better {(s > 0).sum()}/{len(s)} "
+              f"without the best school {s.iloc[1:].sum() / tot:+.4f}")
+
+
 if __name__ == "__main__":
-    report() if sys.argv[1] == "report" else main()
+    {"report": report, "school": school, "school-report": school_report}.get(sys.argv[1], main)()
