@@ -1,5 +1,5 @@
 {
-"memo": "Wild Features v12 の出し直し = v5:tabpfn+dpt：データを毎回サイトから落とす仕組みで同じ予測を出す",
+"memo": "Wild Features v12 の出し直し（v5:tabpfn+dpt、CV 0.2391）：データを毎回サイトから落とす仕組みで同じ予測",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
