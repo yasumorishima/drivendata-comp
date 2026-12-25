@@ -8,6 +8,8 @@ A student's ability is fitted from their own answers with those difficulties. Pr
   python wild-features/misfit.py report <ans_dir> <out_dir> [seeds]                             # v7 + column - v7 (pool_ans.py folds)
   python wild-features/misfit.py school <data_dir> <forced_dir> <out.parquet> <split> [split ...]   # unseen schools, both arms
   python wild-features/misfit.py school-report <out.parquet> ...
+  python wild-features/misfit.py shrunk <data_dir> <forced_dir> <out.parquet> <seed>              # #39: v5, raw and shrunk slope
+  python wild-features/misfit.py shrunk-report <out.parquet> ...
 The saved predictions are per student: they stay outside the repo.
 """
 import os
@@ -153,6 +155,19 @@ def column(M, tr, ktea3):
     return ((u - u.loc[tr].mean()) / u.loc[tr].std()).fillna(0).rename("misfit")
 
 
+def shrunk(M, tr, ktea3):
+    """#39: the slope as S / (J + 1/tau2); tau2 (spread of true slopes) by moments from the training ktea3 students."""
+    x = M.loc[:, M.loc[tr].notna().sum() > 0]
+    b, k, v = difficulty(x.loc[tr]), x.notna().to_numpy(), x.fillna(0).to_numpy()
+    p = 1 / (1 + np.exp(-(ability(k, v, b, np.zeros(len(x)), 60)[:, None] - b)))
+    d = (b - ((b * k).sum(1) / np.maximum(k.sum(1), 1))[:, None]) * k
+    S, J = pd.Series((d * (v - p)).sum(1), index=x.index), pd.Series((d ** 2 * p * (1 - p)).sum(1), index=x.index)
+    g = tr[(ktea3[tr] == 1) & (J[tr] > 0)]
+    tau2 = max(float((S[g] ** 2 - J[g]).sum() / (J[g] ** 2).sum()), 0.01)
+    u = (S / (J + 1 / tau2)).where(ktea3 == 1)
+    return ((u - u.loc[tr].mean()) / u.loc[tr].std()).fillna(0).rename("misfit"), tau2
+
+
 def table(d, part):
     """v5's table + the column. Items, difficulties and scaling come from the training students; a test student's value
     uses their own answers only."""
@@ -197,6 +212,44 @@ def school():
     pd.concat(out).to_parquet(sys.argv[4])
 
 
+def shrunk_run():
+    import compare_tfm as T
+    d, fd = (x.rstrip("/") + "/" for x in sys.argv[2:4])
+    seed = int(sys.argv[5])
+    f = pool.tables(d, fd, None, "v5")
+    y = pd.read_csv(d + "train_labels.csv").set_index("subject_id").outcome_score.reindex(f.index).astype(float)
+    X = I.item_rows(d, "train")[0].reindex(f.index).fillna(0)
+    c = pd.read_csv(d + "train_clip_metadata.csv")
+    c = c[c.item_score.notna() & (c.task == "blending")]
+    M = c.pivot_table(index="subject_id", columns="expected_text", values="item_score").reindex(f.index)
+    o = pd.DataFrame({"seed": seed, "fold": 0, "y": y, "ktea3": f.ktea3}, index=f.index)
+    for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=seed).split(X)):
+        ia, ib = f.index[a], f.index[b]
+        ca, cb = I.item_cols("item1", X, y, ia, ib)
+        fa, fb = f.loc[ia].join(ca), f.loc[ib].join(cb)
+        z, tau2 = shrunk(M, ia, f.ktea3)
+        raw = column(M, ia, f.ktea3)
+        o.loc[ib, "fold"] = i
+        for arm, (p, q) in {"v5": (fa, fb), "raw": (fa.join(raw), fb.join(raw)), "shr": (fa.join(z), fb.join(z))}.items():
+            for m, v in T.predict(p, y[ia], q).items():
+                o.loc[ib, f"{arm}:{m}"] = v
+        print(f"seed {seed} fold {i} tau2 {tau2:.3f} max |z| raw {raw.abs().max():.1f} shrunk {z.abs().max():.1f}", flush=True)
+    o.reset_index(drop=True).to_parquet(sys.argv[4])
+
+
+def shrunk_report():
+    o = pd.concat([pd.read_parquet(p) for p in sys.argv[2:]])
+    for arm in ("shr", "raw"):
+        for m, ls in (("v7", L), *((x, [x]) for x in L)):
+            r = {}
+            for _, h in o.groupby(["seed", "fold"]):
+                for n, k in (("all", h.ktea3 >= 0), ("ktea3", h.ktea3 == 1), ("wj4", h.ktea3 == 0)):
+                    t = h.y[k]
+                    r.setdefault(n, []).append([1 - ((t - h[[f"{x}:{z}" for z in ls]].mean(axis=1)[k]) ** 2).sum()
+                                                / ((t - t.mean()) ** 2).sum() for x in ("v5", arm)])
+            show(r, f"{arm} {m}")
+
+
 def school_report():
     o = pd.concat([pd.read_parquet(p) for p in sys.argv[2:]]).sort_values(["split", "row"])
     k, n = o.split.nunique(), o.row.nunique()
@@ -216,4 +269,5 @@ def school_report():
 
 
 if __name__ == "__main__":
-    {"report": report, "school": school, "school-report": school_report}.get(sys.argv[1], main)()
+    {"report": report, "school": school, "school-report": school_report, "shrunk": shrunk_run,
+     "shrunk-report": shrunk_report}.get(sys.argv[1], main)()
