@@ -6,7 +6,7 @@ A student's ability is fitted from their own answers with those difficulties. Pr
   python wild-features/misfit.py <data_dir> <forced_dir> [seeds, e.g. 0,1,2]                    # Ridge stage
   python wild-features/misfit.py <data_dir> <forced_dir> <seed> <out_dir>                       # all four learners, saves
   python wild-features/misfit.py report <ans_dir> <out_dir> [seeds]                             # v7 + column - v7 (pool_ans.py folds)
-  python wild-features/misfit.py school <data_dir> <forced_dir> <out.parquet> <split> [split ...]   # unseen schools, both arms
+  python wild-features/misfit.py school <data_dir> <forced_dir> <out.parquet> <split> [split ...]   # unseen schools, both arms; SHRUNK=1 for #39
   python wild-features/misfit.py school-report <out.parquet> ...
   python wild-features/misfit.py shrunk <data_dir> <forced_dir> <out.parquet> <seed>              # #39: v5, raw and shrunk slope
   python wild-features/misfit.py shrunk-report <out.parquet> ...
@@ -203,7 +203,7 @@ def school():
         for i in range(5):
             ia, ib = f.index[fold != i], f.index[fold == i]
             ca, cb = I.item_cols("item1", X, y, ia, ib)
-            fa, fb, z = f.loc[ia].join(ca), f.loc[ib].join(cb), column(M, ia, f.ktea3)
+            fa, fb, z = f.loc[ia].join(ca), f.loc[ib].join(cb), (shrunk(M, ia, f.ktea3)[0] if os.environ.get("SHRUNK") else column(M, ia, f.ktea3))
             for arm, (p, q) in {"v5": (fa, fb), "new": (fa.join(z), fb.join(z))}.items():
                 for m, v in T.predict(p, y[ia], q).items():
                     o.loc[ib, f"{arm}:{m}"] = v
