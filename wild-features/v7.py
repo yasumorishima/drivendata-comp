@@ -23,8 +23,8 @@ import v3  # noqa: E402
 import v4  # noqa: E402
 
 
-def main(use=("ridge", "tabpfn", "icl", "dpt")):
-    """use: which learners are averaged (v7 = all four)."""
+def main(use=("ridge", "tabpfn", "icl", "dpt"), answers=False):
+    """use: which learners are averaged (v7 = all four). answers: the +1/-1/0 item answers in place of item_all (v4a)."""
     mode, d = sys.argv[1], sys.argv[2].rstrip("/") + "/"
     assert mode == "submit"
     ftr = v4.table(d, "train")
@@ -36,8 +36,13 @@ def main(use=("ridge", "tabpfn", "icl", "dpt")):
     X = pd.concat([xtr.reindex(ftr.index), xte.reindex(fte.index)]).fillna(0)
     assert X.index.is_unique
     ca, cb = I.ridge_col(X, y, ftr.index, fte.index, list(X.columns), "item_all")
-    ftr, fte = ftr.join(ca), fte.join(cb)
-    assert ftr.item_all.notna().all() and fte.item_all.notna().all()
+    assert ca.notna().all() and cb.notna().all()
+    if answers:
+        ans = [c for c in X.columns if not c.endswith("#g")]
+        ftr, fte = ftr.join(X.loc[ftr.index, ans]), fte.join(X.loc[fte.index, ans])
+        assert ftr.shape[1] <= 500
+    else:
+        ftr, fte = ftr.join(ca), fte.join(cb)
     p = {"ridge": B.fit_predict(ftr, y, fte)}  # always made, for the correlation print
     if "tabpfn" in use:
         p["tabpfn"] = v3.one_by_one(ftr, y, fte)
