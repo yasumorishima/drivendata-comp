@@ -6,6 +6,8 @@ name: CV on CPU
 #    "feats": {"forced": "kout-forced-v1", "emb": "kout-emb-v1"},   # 20 分割の出力を feat/<名前>/{train,test}.parquet に結合
 #    "args": "forced emb",                                           # data の後ろに渡す feat の名前（順番どおり）
 #    "seeds": "0 1 2", "env": {"ARMS": "base,clip3,pca8"}, "segments": true}
+#   🔴 K-12 のコンペ（Wild Features）は "comp": "/competitions/4/literacy-speech-modeling/", "base_url": "https://platform.k12-ai-infrastructure.org",
+#   "feats": {}, "args": "forced" にする。ジョブごとにサイトから runner に直接落とし、fresh.py で feat/forced を作る（保存しない、約 100 分）。
 # seed ごとに 1 ジョブ（SEEDS=<s>、PRINT_R2=1）。segments=true なら SEGMENTS=1 のジョブを 1 本足す。
 # 🔴 公開 repo：ログに出すのは集計値（fold ごとの R²・相関・平均）だけ。データの中身・ファイル名は出さない。
 
@@ -25,7 +27,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
     strategy:
@@ -54,8 +56,29 @@ jobs:
           req="$(dirname "$(jq -r .script requests/cv-cpu.json)")/requirements.txt"
           pip install --quiet pandas pyarrow numpy scipy scikit-learn
           [ -f "$req" ] && pip install --quiet -r "$req"
+          if [ "$(jq -r '.base_url // empty' requests/cv-cpu.json)" ]; then
+            echo "DIRECT=1" >> "$GITHUB_ENV"; pip install --quiet playwright; python -m playwright install --with-deps chromium > /dev/null
+          elif [ "$(jq -r .data requests/cv-cpu.json)" = wild-features ]; then
+            echo "::error::Wild Features needs base_url (its data is not in data-cache)"; exit 1
+          fi
+      - name: Data straight from the platform (kept on this runner only)
+        if: env.RUN == '1' && env.DIRECT == '1'
+        env:
+          DRIVENDATA_EMAIL: ${{ secrets.DRIVENDATA_EMAIL }}
+          DRIVENDATA_PASSWORD: ${{ secrets.DRIVENDATA_PASSWORD }}
+          DD_QUIET: '1'
+        run: |
+          set -euo pipefail
+          DD_BASE_URL="$(jq -r .base_url requests/cv-cpu.json)" DD_DL_TIMEOUT=1800 DOWNLOAD_DIR="$RUNNER_TEMP/env/data" \
+            DD_COMPETITIONS="$(jq -c '[{name: .data, id: (.comp | split("/")[2] | tonumber), slug: (.comp | split("/")[3])}]' requests/cv-cpu.json)" \
+            python scripts/download_data.py
+      - name: Audio scores (kept on this runner only)
+        if: env.RUN == '1' && env.DIRECT == '1'
+        run: |
+          python wild-features/fresh.py "$RUNNER_TEMP/env/data/$(jq -r .data requests/cv-cpu.json)"
+          mkdir -p "$RUNNER_TEMP/env/feat" && ln -s ../data/forced-fresh "$RUNNER_TEMP/env/feat/forced"
       - name: Data
-        if: env.RUN == '1'
+        if: env.RUN == '1' && env.DIRECT != '1'
         run: |
           set -euo pipefail
           names="$(jq -r .data requests/cv-cpu.json)"
