@@ -168,9 +168,10 @@ def shrunk(M, tr, ktea3):
     return ((u - u.loc[tr].mean()) / u.loc[tr].std()).fillna(0).rename("misfit"), tau2
 
 
-def table(d, part):
+def table(d, part, col=None):
     """v5's table + the column. Items, difficulties and scaling come from the training students; a test student's value
-    uses their own answers only."""
+    uses their own answers only. col: column (m5) or shrunk (m6)."""
+    col = col or column
     f = V4(d, part)
     k = f if part == "train" else B.table(d, "train")[0]
     M = {}
@@ -179,10 +180,14 @@ def table(d, part):
         c = c[c.item_score.notna() & (c.task == "blending")]
         M[q] = c.pivot_table(index="subject_id", columns="expected_text", values="item_score").reindex((f if q == part else k).index)
     if part == "train":
-        return f.join(column(M["train"], f.index, f.ktea3))
+        return f.join(col(M["train"], f.index, f.ktea3))
     x = pd.concat([M["train"], M["test"].reindex(columns=M["train"].columns)])
     assert x.index.is_unique
-    return f.join(column(x, k.index, pd.concat([k.ktea3, f.ktea3])).reindex(f.index))
+    return f.join(col(x, k.index, pd.concat([k.ktea3, f.ktea3])).reindex(f.index))
+
+
+def table_shrunk(d, part):
+    return table(d, part, lambda *a: shrunk(*a)[0])
 
 
 def school():
