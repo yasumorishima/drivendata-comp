@@ -44,8 +44,18 @@ def main(use=("ridge", "tabpfn", "icl", "dpt"), answers=False):
     else:
         ftr, fte = ftr.join(ca), fte.join(cb)
     p = {"ridge": B.fit_predict(ftr, y, fte)}  # always made, for the correlation print
-    if "tabpfn" in use:
+    if "tabpfn" in use and not answers:
         p["tabpfn"] = v3.one_by_one(ftr, y, fte)
+    if "tabpfn" in use and answers:
+        # about 200 columns: the cache of one_by_one needs more memory than the 16 GB runner has (v18, 12-26), and one-row
+        # calls without it take over 40 s each. One call for all rows, as in the CV, checked against one-row calls.
+        m = v3.tabpfn("fit_preprocessors").fit(ftr.to_numpy(np.float32), y.to_numpy(np.float32))
+        x = fte.to_numpy(np.float32)
+        p["tabpfn"] = m.predict(x)
+        one = np.array([m.predict(x[[i]])[0] for i in range(0, len(x), 90)])
+        gap = np.abs(one - p["tabpfn"][::90]).max()
+        assert gap < 0.01, f"tabpfn: test rows influence each other ({gap})"
+        print(f"tabpfn: one-row check on {len(one)} students, max diff {gap:.1e}", flush=True)
     for n, f in (("icl", T.icl), ("dpt", T.dpt)):
         if n not in use:
             continue
