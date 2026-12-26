@@ -20,12 +20,17 @@ Predict a kindergartener's end-of-year reading score from the audio of their rea
 |---|---|---|---|
 | v0 | Table features only, Ridge | 0.186 | 0.2836 |
 | v3 | Average of Ridge and **TabPFN v2** regressor (same v0 columns) | 0.214 (+0.028 vs v0, p<0.0001, 15/15) | 0.3336 |
-| v4 | v3 + 2 columns from **forced decoding** of the deletion task (Whisper base.en) | ≈0.226 (+0.013 vs v3 on unused seeds, p 0.0005, 13/15) | **0.3403** |
+| v4 | v3 + 2 columns from **forced decoding** of the deletion task (Whisper base.en) | ≈0.226 (+0.013 vs v3 on unused seeds, p 0.0005, 13/15) | 0.3403 |
+| v5 | v4 + 1 column from **per-item answers** (which words were asked, right or wrong; Ridge fitted inside each fold) | 0.234 (+0.009 vs v4 on unused seeds, p 0.0001, 13/15) | 0.3514 |
+| v7 | v5 columns; average of Ridge, TabPFN v2, **TabICL v2** and **TabDPT** | 0.242 (+0.008 vs v5 on unused seeds, p 0.003, 13/15) | 0.3681 |
+| v12 | v5 columns; TabPFN v2 and TabDPT only | 0.003 below v7 | **0.3760** (best so far) |
+
+Results as of 2026-12-24. v12 scored above v7 on the leaderboard, but its CV is lower and the gap is within the usual run-to-run spread, so v7 stays the baseline for comparisons.
 
 - **Evaluation:** 5-fold × 3 seeds = 15 paired folds; ship only if the one-sided paired test gives p < 0.10 with a gain. The best of a sweep is re-run on unused seeds before shipping. A school-grouped CV is reported alongside.
-- **Forced decoding** (`wild-features/forced_feats.py`): for each one-word answer, Whisper scores the *expected* word instead of transcribing it. The scores are the expected word's log-probability, the gap to Whisper's own greedy reading, and its posterior/rank among the task's word list. Every clip is scored on its own. Runs on 20 CPU runners (`Audio on CPU`).
+- **Forced decoding** (`wild-features/forced_feats.py`): for each one-word answer, Whisper scores the *expected* word instead of transcribing it. The scores are the expected word's log-probability, the gap to Whisper's own greedy reading, and its posterior/rank among the task's word list. Every clip is scored on its own. Since 2026-12-24 the audio values are computed inside each submission run (`wild-features/fresh.py`), so no competition data is kept on GitHub.
 - **Rules kept:** each test student is predicted independently (TabPFN predicts one row per call, verified equal to batch prediction). No test-distribution statistics, no pseudo-labels, commercial-use licences only. Neither the repo nor the public Actions logs contain any data.
-- Tried and rejected: LightGBM (541 rows — below Ridge), transcription columns on top of TabPFN, blending-task forced scores, acoustic pause/voice features.
+- Tried and rejected: LightGBM (541 rows — below Ridge), transcription columns on top of TabPFN, blending-task forced scores, acoustic pause/voice features, a larger Whisper (small.en), a children's speech model. Versions with a Gaussian process gained in CV but scored lower on the leaderboard (0.31–0.35).
 
 > **Built with PriorLabs-TabPFN** — v3 and later use the TabPFN v2 regressor weights (`tabpfn==2.0.9`, Prior Labs License 1.1).
 
