@@ -1,9 +1,9 @@
 {
-"memo": "Wild Features v17（v5:tabpfn+icl+dpt、CV 0.2425、v7 との相関 0.997）：queue 10 番、v5 の列だけの組",
+"memo": "Wild Features v18（v4a:ridge+tabpfn+icl、CV 0.2420、v7 との相関 0.965）：queue 12 番、項目の答えを直接渡す版",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
 "base_url": "https://platform.k12-ai-infrastructure.org",
-"variant": "v5:tabpfn+icl+dpt",
+"variant": "v4a:ridge+tabpfn+icl",
 "feats": "wild-features/fresh.py"
 }
