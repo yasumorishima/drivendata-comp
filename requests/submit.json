@@ -1,9 +1,9 @@
 {
-"memo": "Wild Features v19（v5:ridge+icl、CV 0.2378、v7 との相関 0.995）：queue 11 番、v5 の列だけの組",
+"memo": "Wild Features v20（m6:ridge+tabpfn+icl+dpt、CV 0.2486、seed 6〜8 で v7 は 0.2379）：queue 13 番、答え方の乱れを縮めた列",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
 "base_url": "https://platform.k12-ai-infrastructure.org",
-"variant": "v5:ridge+icl",
+"variant": "m6:ridge+tabpfn+icl+dpt",
 "feats": "wild-features/fresh.py"
 }
