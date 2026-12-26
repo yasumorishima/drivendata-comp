@@ -20,3 +20,4 @@
 | 2026-12-25T01:37Z | ed8278d | `wild-features/variant.py` | rc=0 latest 0.3764 / best 0.3764 / rank #199 / left 2/3 / LB #1 0.5220 / #15 0.4423 | Wild Features v12 の出し直し（v5:tabpfn+dpt、CV 0.2391）：データを毎回サイトから落とす仕組みで同じ予測  |
 | 2026-12-25T02:33Z | 2a3a665 | `wild-features/variant.py` | rc=0 latest 0.3784 / best 0.3784 / rank #189 / left 1/3 / LB #1 0.5220 / #15 0.4424 | Wild Features v16（v5:icl+dpt、CV 0.2413、v7 との相関 0.994）：queue 9 番、v5 の列だけの組  |
 | 2026-12-25T03:39Z | baf53c9 | `wild-features/variant.py` | rc=0 latest 0.3768 / best 0.3784 / rank #189 / left 0/3 / LB #1 0.5220 / #15 0.4424 | Wild Features v17（v5:tabpfn+icl+dpt、CV 0.2425、v7 との相関 0.997）：queue 10 番、v5 の列だけの組  |
+| 2026-12-26T02:46Z | 5648c83 | `wild-features/variant.py` | rc=0 latest 0.3854 / best 0.3854 / rank #168 / left 2/3 / LB #1 0.5220 / #15 0.4424 | Wild Features v18（v4a:ridge+tabpfn+icl、CV 0.2420、v7 との相関 0.965）：queue 12 番、項目の答えを直接渡す版  |
