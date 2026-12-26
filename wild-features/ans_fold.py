@@ -28,7 +28,7 @@ def main():
     y = pd.read_csv(d + "train_labels.csv").set_index("subject_id").outcome_score.reindex(f.index)
     X = I.item_rows(d, "train")[0].reindex(f.index).fillna(0)
     h = f.join(X[[c for c in X.columns if not c.endswith("#g")]])
-    o = pd.DataFrame({"fold": 0, **{m: 0.0 for m in USE}}, index=f.index)
+    o = pd.DataFrame({"fold": 0, "y": y, **{m: 0.0 for m in USE}}, index=f.index)
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(X)):
         ia, ib = f.index[a], f.index[b]
         fa, fb, ya = h.loc[ia], h.loc[ib], y[ia]
@@ -43,8 +43,9 @@ def report():
     r = {}
     for s in [int(x) for x in (sys.argv[4] if len(sys.argv) > 4 else "6,7,8").split(",")]:
         o = pd.read_parquet(f"{sys.argv[2]}/{s}.parquet")
-        n = pd.read_parquet(f"{sys.argv[3]}/{s}.parquet").reindex(o.index)
-        assert (o.fold == n.fold).all()
+        n = pd.read_parquet(f"{sys.argv[3]}/{s}.parquet")
+        o.index = n.index  # misfit.py saved its rows without ids, in the order of the same table
+        assert (o.fold == n.fold).all() and (o.y == n.y).all()
         v7, m6 = (o[[f"{c}:{m}" for m in M.L]].mean(axis=1) for c in ("v5", "shr"))
         v4a = n[USE].mean(axis=1)
         q = (v7 + v4a + m6) / 3
