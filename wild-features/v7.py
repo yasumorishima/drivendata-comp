@@ -23,26 +23,8 @@ import v3  # noqa: E402
 import v4  # noqa: E402
 
 
-def main(use=("ridge", "tabpfn", "icl", "dpt"), answers=False):
-    """use: which learners are averaged (v7 = all four). answers: the +1/-1/0 item answers in place of item_all (v4a)."""
-    mode, d = sys.argv[1], sys.argv[2].rstrip("/") + "/"
-    assert mode == "submit"
-    ftr = v4.table(d, "train")
-    y = pd.read_csv(d + "train_labels.csv").set_index("subject_id").outcome_score.reindex(ftr.index)
-    assert y.notna().all()
-    fte = v4.table(d, "test").reindex(columns=ftr.columns)
-    xtr, items = I.item_rows(d, "train")
-    xte, _ = I.item_rows(d, "test", items)
-    X = pd.concat([xtr.reindex(ftr.index), xte.reindex(fte.index)]).fillna(0)
-    assert X.index.is_unique
-    ca, cb = I.ridge_col(X, y, ftr.index, fte.index, list(X.columns), "item_all")
-    assert ca.notna().all() and cb.notna().all()
-    if answers:
-        ans = [c for c in X.columns if not c.endswith("#g")]
-        ftr, fte = ftr.join(X.loc[ftr.index, ans]), fte.join(X.loc[fte.index, ans])
-        assert ftr.shape[1] <= 500
-    else:
-        ftr, fte = ftr.join(ca), fte.join(cb)
+def learners(ftr, y, fte, use, answers):
+    """Predictions of each learner for the test rows; stops if a test row changes another one's prediction."""
     p = {"ridge": B.fit_predict(ftr, y, fte)}  # always made, for the correlation print
     if "tabpfn" in use and not answers:
         p["tabpfn"] = v3.one_by_one(ftr, y, fte)
@@ -69,7 +51,38 @@ def main(use=("ridge", "tabpfn", "icl", "dpt"), answers=False):
         p["gp"] = pool.gp(ftr, y, fte)  # the predictive mean of a test row does not depend on the other test rows
         one = np.array([pool.gp(ftr, y, fte.iloc[[i]])[0] for i in range(0, len(fte), 120)])
         assert np.abs(one - p["gp"][::120]).max() < 1e-6
-    p = pd.DataFrame(p, index=fte.index)
+    return pd.DataFrame(p, index=fte.index)
+
+
+def main(use=("ridge", "tabpfn", "icl", "dpt"), answers=False, split=False):
+    """use: which learners are averaged (v7 = all four). answers: the +1/-1/0 item answers in place of item_all (v4a)."""
+    mode, d = sys.argv[1], sys.argv[2].rstrip("/") + "/"
+    assert mode == "submit"
+    ftr = v4.table(d, "train")
+    y = pd.read_csv(d + "train_labels.csv").set_index("subject_id").outcome_score.reindex(ftr.index)
+    assert y.notna().all()
+    fte = v4.table(d, "test").reindex(columns=ftr.columns)
+    xtr, items = I.item_rows(d, "train")
+    xte, _ = I.item_rows(d, "test", items)
+    X = pd.concat([xtr.reindex(ftr.index), xte.reindex(fte.index)]).fillna(0)
+    assert X.index.is_unique
+    ca, cb = I.ridge_col(X, y, ftr.index, fte.index, list(X.columns), "item_all")
+    assert ca.notna().all() and cb.notna().all()
+    if answers:
+        ans = [c for c in X.columns if not c.endswith("#g")]
+        ftr, fte = ftr.join(X.loc[ftr.index, ans]), fte.join(X.loc[fte.index, ans])
+        assert ftr.shape[1] <= 500
+    else:
+        ftr, fte = ftr.join(ca), fte.join(cb)
+    if split:  # one model per instrument; columns that are empty or constant for that instrument go (separate.py, #46)
+        p = []
+        for g in (0, 1):
+            ta, tb = ftr[ftr.ktea3 == g], fte[fte.ktea3 == g]
+            k = [c for c in ftr.columns if ta[c].nunique() > 1]
+            p.append(learners(ta[k], y[ta.index], tb[k], use, answers))
+        p = pd.concat(p).reindex(fte.index)
+    else:
+        p = learners(ftr, y, fte, use, answers)
     q = p[list(use)].mean(axis=1)
     assert np.isfinite(p.to_numpy()).all() and len(q) == len(fte)
     sub = pd.read_csv(d + "submission_format.csv")
