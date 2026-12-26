@@ -47,8 +47,8 @@ def main(use=("ridge", "tabpfn", "icl", "dpt"), answers=False):
     if "tabpfn" in use and not answers:
         p["tabpfn"] = v3.one_by_one(ftr, y, fte)
     if "tabpfn" in use and answers:
-        # about 200 columns: the cache of one_by_one needs more memory than the 16 GB runner has (v18, 12-26), and one-row
-        # calls without it take over 40 s each. One call for all rows, as in the CV, checked against one-row calls.
+        # about 200 columns: one_by_one took 60 minutes on the runner (v18, 12-26) and ran out of memory in a 16 GB
+        # container. One call for all rows, as in the CV, checked against one-row calls (max diff 3.1e-05 locally).
         m = v3.tabpfn("fit_preprocessors").fit(ftr.to_numpy(np.float32), y.to_numpy(np.float32))
         x = fte.to_numpy(np.float32)
         p["tabpfn"] = m.predict(x)
