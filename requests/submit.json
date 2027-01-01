@@ -1,9 +1,9 @@
 {
-"memo": "Wild Features v24 = m6:dpt（TabDPT だけ、CV 0.2460 seed 6〜8、v7 との相関 0.971）：queue 15 番",
+"memo": "Wild Features v21（v5・v4a・m6 の等分平均、CV 0.2450 seed 6〜8、0.2477 seed 9〜11）：queue 16 番",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
 "base_url": "https://platform.k12-ai-infrastructure.org",
-"variant": "m6:dpt",
+"variant": "v5:ridge+tabpfn+icl+dpt / v4a:ridge+tabpfn+icl / m6:ridge+tabpfn+icl+dpt",
 "feats": "wild-features/fresh.py"
 }
