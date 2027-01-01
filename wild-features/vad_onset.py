@@ -24,7 +24,7 @@ def work(a):
     global V
     from silero_vad import get_speech_timestamps, load_silero_vad
     torch.set_num_threads(1)
-    V = V or load_silero_vad()
+    V = V or load_silero_vad(onnx=True)
     tar, names = a
     out = []
     with tarfile.open(tar) as t:
