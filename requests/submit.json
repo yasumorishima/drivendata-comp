@@ -1,9 +1,9 @@
 {
-"memo": "Wild Features v23 = m6:icl（TabICL v2 だけ、CV 0.2466 seed 6〜8、v7 との相関 0.962）：queue 14 番",
+"memo": "Wild Features v24 = m6:dpt（TabDPT だけ、CV 0.2460 seed 6〜8、v7 との相関 0.971）：queue 15 番",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
 "base_url": "https://platform.k12-ai-infrastructure.org",
-"variant": "m6:icl",
+"variant": "m6:dpt",
 "feats": "wild-features/fresh.py"
 }
