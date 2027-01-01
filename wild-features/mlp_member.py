@@ -17,16 +17,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 RUNS = int(os.environ.get("RUNS", "1"))  # 5 in #58: random states 0..4 averaged
 
 
-def predict(xa, ya, xb, rs=0):
+def fit(xa, ya, rs=0):
     import torch
     if not hasattr(torch.jit, "script"):  # gone in recent torch; pytabkit only compiles small functions with it
         torch.jit.script = lambda f: f
     from pytabkit import RealMLP_TD_Regressor
     m = RealMLP_TD_Regressor(device="cpu", random_state=rs, n_cv=8, n_threads=1, verbosity=0)
     med = xa.median()  # RealMLP takes no gaps: training median
-    xa, xb = xa.fillna(med), xb.fillna(med)
-    m.fit(xa.to_numpy(np.float32), ya.to_numpy(np.float32))
-    return m.predict(xb.to_numpy(np.float32)).ravel()
+    m.fit(xa.fillna(med).to_numpy(np.float32), ya.to_numpy(np.float32))
+    return lambda x: m.predict(x.fillna(med).to_numpy(np.float32)).ravel()
+
+
+def predict(xa, ya, xb, rs=0):
+    return fit(xa, ya, rs)(xb)
+
+
+def fit5(xa, ya):
+    """The form that is submitted (#58): random states 0..4 averaged."""
+    g = [fit(xa, ya, r) for r in range(5)]
+    return lambda x: np.mean([h(x) for h in g], axis=0)
 
 
 def main():
