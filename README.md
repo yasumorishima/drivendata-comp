@@ -26,8 +26,9 @@ Predict a kindergartener's end-of-year reading score from the audio of their rea
 | v12 | v5 columns; TabPFN v2 and TabDPT only | 0.003 below v7 | 0.3760 |
 | v18 | v5 columns with the **raw item answers** in place of the per-item Ridge column; Ridge, TabPFN v2 and TabICL v2 | 0.242 (level with v7; predictions correlate 0.965) | **0.3854** (best so far) |
 | v22 | Equal average of four versions: v7, v18, v7 + an **answer-misfit column**, and the same with **one model per instrument** | 0.252 vs 0.237 for v7 on unused seeds (first three +0.011, p 0.0003; fourth +0.005, p 0.002) | 0.3813 |
+| v23 | v7 columns + the answer-misfit column; TabICL v2 only | 0.247 (v7 0.238 on the same seeds) | 0.3813 |
 
-Results as of 2026-12-27. Scores of similar versions differ by about 0.01 from chance alone, so leaderboard scores are not used to choose versions or weights; CV on the training students is. v22 is now the baseline for comparisons. The unused seeds re-split the same 541 students, so they are not a test on new students.
+Results as of 2027-01-01. Scores of similar versions differ by about 0.01 from chance alone, so leaderboard scores are not used to choose versions or weights; CV on the training students is. v22 is now the baseline for comparisons. The unused seeds re-split the same 541 students, so they are not a test on new students.
 
 - **Evaluation:** 5-fold × 3 seeds = 15 paired folds; a change becomes the baseline only if the one-sided paired test gives p < 0.10 with a gain. Versions level with the baseline in CV but with different predictions may also be submitted. The best of a sweep is re-run on unused seeds before shipping. A school-grouped CV is reported alongside.
 - **Forced decoding** (`wild-features/forced_feats.py`): for each one-word answer, Whisper scores the *expected* word instead of transcribing it. The scores are the expected word's log-probability, the gap to Whisper's own greedy reading, and its posterior/rank among the task's word list. Every clip is scored on its own. Since 2026-12-24 the audio values are computed inside each submission run (`wild-features/fresh.py`), so no competition data is kept on GitHub.
