@@ -1,5 +1,5 @@
 """Private #57: RealMLP (pytabkit 1.8.0, Apache-2.0, trained from scratch on the training students) on the m6 columns as a
-5th member of v22. Package defaults, 8 inner folds averaged, nothing tuned.
+5th member of v22. Gaps get the training median. Package defaults, 8 inner folds averaged, nothing tuned.
 
   python wild-features/mlp_member.py <data_dir> <forced_dir> <seed> <out_dir>
   python wild-features/mlp_member.py report <shrunk_dir> <ans_fold_dir> <separate_dir> <out_dir> [seeds]
@@ -17,6 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 def predict(xa, ya, xb):
     from pytabkit import RealMLP_TD_Regressor
     m = RealMLP_TD_Regressor(device="cpu", random_state=0, n_cv=8, n_threads=1, verbosity=0)
+    med = xa.median()  # RealMLP takes no gaps: training median
+    xa, xb = xa.fillna(med), xb.fillna(med)
     m.fit(xa.to_numpy(np.float32), ya.to_numpy(np.float32))
     return m.predict(xb.to_numpy(np.float32)).ravel()
 

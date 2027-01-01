@@ -1,6 +1,6 @@
 """Private #50: Mitra v2 (Apache-2.0, autogluon/mitra-regressor-2) on the m6 columns as a 5th member of v22.
 
-In-context prediction only, no fine-tuning. Follows the official code: constant columns dropped, outcome scaled to 0..1 by
+In-context prediction only, no fine-tuning. Follows the official code: gaps filled with the training mean, constant columns dropped, outcome scaled to 0..1 by
 the training min and max, 1000 bins over -0.5..1.5, prediction = mean of the bin centres. The official random sign flips
 (features, outcome) are drawn 4 times with a fixed seed and averaged. The model code comes from the autogluon.tabular
 wheel (1.6.4), loaded from a folder without importing AutoGluon itself.
@@ -41,8 +41,11 @@ def predict(xa, ya, xb, draws=4):
     import torch
     m = model()
     xa, xb, ya = (np.asarray(v, np.float32) for v in (xa, xb, ya))
+    fill = np.nanmean(xa, axis=0)  # official: gaps get the training mean, before constant columns are looked for
+    xa, xb = np.where(np.isnan(xa), fill, xa), np.where(np.isnan(xb), fill, xb)
     k = xa.std(axis=0) > 0
     xa, xb = xa[:, k], xb[:, k]
+    assert (~k).sum() <= 1, f"{(~k).sum()} columns dropped"  # a silent loss of 14 columns happened once
     assert np.isfinite(xa).all() and np.isfinite(xb).all()
     lo, hi = ya.min(), ya.max()
     z = (ya - lo) / (hi - lo)
