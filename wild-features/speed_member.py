@@ -43,7 +43,7 @@ def main():
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(X)):
         ia, ib = f.index[a], f.index[b]
         ca, cb = I.item_cols("item1", X, y, ia, ib)
-        z = M.shrunk(P, ia, f.ktea3)[0].join(speed(w, ia, f.index))
+        z = M.shrunk(P, ia, f.ktea3)[0].to_frame().join(speed(w, ia, f.index))
         fa, fb, ya = f.loc[ia].join(ca).join(z), f.loc[ib].join(cb).join(z), y[ia]
         o.loc[ib, "fold"] = i
         for n, v in T.predict(fa, ya, fb).items():
