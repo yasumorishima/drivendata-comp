@@ -1,3 +1,7 @@
-{"memo": "12-22：Wild Features の順位表（1 位・15 位・自分）",
+{
+ "memo": "01-01：m6:icl の点が v22 と同じ 0.3813 で、読み違いかを提出一覧で確かめる",
  "base_url": "https://platform.k12-ai-infrastructure.org",
- "urls": ["/competitions/4/literacy-speech-modeling/leaderboard/"]}
+ "urls": [
+  "/competitions/4/literacy-speech-modeling/submissions/"
+ ]
+}

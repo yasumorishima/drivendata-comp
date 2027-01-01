@@ -28,6 +28,12 @@ def snap(page, out, name):
     print(f"[{name}]" if QUIET else f"[{name}] {page.url}")
 
 
+def newest(text):
+    """(id, score) of the scored submission with the largest id on the submissions page; (0, None) when there is none."""
+    rows = [(int(i), v) for v, i in re.findall(r"\n(-?[0-9]\.[0-9]{3,})\s(?:(?!\n-?[0-9]\.[0-9]{3,}\s).)*?\bid-(\d+)", text, re.S)]
+    return max(rows) if rows else (0, None)
+
+
 def main():
     comp, path, desc, out = sys.argv[1].rstrip("/") + "/", Path(sys.argv[2]), sys.argv[3], Path(sys.argv[4])
     out.mkdir(parents=True, exist_ok=True)
@@ -48,6 +54,7 @@ def main():
         body = page.inner_text("body")
         m = re.search(r"You have (\d+) of (\d+) submissions left today", body)
         print("left today:", m.group(0) if m else "unknown")
+        before = newest(body)[0]
         if m and m.group(1) == "0":
             (out / "result.txt").write_text(body, encoding="utf-8")
             sys.exit(2)
@@ -81,9 +88,12 @@ def main():
             page.goto(subs)
             page.wait_for_load_state("networkidle")
             text = page.inner_text("body")
-            if not re.search(r"pending|running|scoring|queued", text, re.I):
+            if newest(text)[0] > before:  # the new row has its score (an older row must not pass for it)
                 break
             time.sleep(20)
+        else:
+            print("no score for the new submission within 10 minutes")
+        (out / "latest.txt").write_text(newest(text)[1] if newest(text)[0] > before else "?", encoding="utf-8")
         snap(page, out, "5_scored")
         (out / "result.txt").write_text(text, encoding="utf-8")
         try:  # leaderboard text (scores of #1 and #15 = the prize line go into the record)
