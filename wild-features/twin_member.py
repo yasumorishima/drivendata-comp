@@ -105,12 +105,13 @@ def report():
         o, v7, ref = v26(sys.argv[2], s)
         t = pd.read_parquet(f"{sys.argv[3]}/{s}.parquet").reindex(o.index)
         assert (t.fold == o.fold).all() and (t.y == o.y).all()
-        q, new = t.twin, (6 * ref + t.twin) / 7
+        q = t[os.environ.get("COL", "twin")]
+        new = (6 * ref + q) / 7
         k3 = o.ktea3 == 1
         k = k3 & (ref >= ref[k3].quantile(.8))
         top.append(((o.y - new)[k] ** 2).sum() / ((o.y - ref)[k] ** 2).sum() - 1)
         print(f"seed {s} corr with v26 {np.corrcoef(q, ref)[0, 1]:.4f}, v7 {np.corrcoef(q, v7)[0, 1]:.4f}")
-        for name, old, p in (("v26+twin - v26", ref, new), ("twin - v26", ref, q), ("twin - v7", v7, q)):
+        for name, old, p in (("v26+new - v26", ref, new), ("new - v26", ref, q), ("new - v7", v7, q)):
             for i in range(5):
                 for g, k in (("all", o.ktea3 >= 0), ("ktea3", k3), ("wj4", ~k3)):
                     k = k & (o.fold == i)
