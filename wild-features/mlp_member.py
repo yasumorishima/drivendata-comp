@@ -4,7 +4,7 @@
   python wild-features/mlp_member.py <data_dir> <forced_dir> <seed> <out_dir>
   python wild-features/mlp_member.py report <shrunk_dir> <ans_fold_dir> <separate_dir> <out_dir> [seeds]
 Same predictions on torch 2.8 and 2.16 (to 3e-5).  COL=first in the report: random state 0 only.
-COLS=ans: the raw item answers (#60). LEARNER=tabm: TabM in place of RealMLP (#59); MLP5=<dir> in the report: against v25. Saved predictions are per student:
+COLS=ans: the raw item answers (#60). LEARNER=tabm, xrfm: in place of RealMLP (#59, #61); SPLIT=1: one model per instrument (#61); MLP5=<dir> in the report: against v25. Saved predictions are per student:
 they stay outside the repo. Prints aggregates only.
 """
 import os
@@ -29,21 +29,21 @@ def fit(xa, ya, rs=0):
     return lambda x: m.predict(x.fillna(med).to_numpy(np.float32)).ravel()
 
 
-def fit_tabm(xa, ya, rs=0):
-    """#59: TabM (pytabkit defaults), 8 inner folds averaged."""
+def fit_other(xa, ya, rs=0, name="TabM_D_Regressor"):
+    """#59: TabM, #61: xRFM (pytabkit defaults), 8 inner folds averaged."""
     import torch
     if not hasattr(torch.jit, "script"):
         torch.jit.script = lambda f: f
-    from pytabkit import TabM_D_Regressor
-    m = TabM_D_Regressor(device="cpu", random_state=rs, n_cv=8, n_threads=1, verbosity=0)
+    import pytabkit
+    m = getattr(pytabkit, name)(device="cpu", random_state=rs, n_cv=8, n_threads=1, verbosity=0)
     med = xa.median()
     m.fit(xa.fillna(med).to_numpy(np.float32), ya.to_numpy(np.float32))
     return lambda x: m.predict(x.fillna(med).to_numpy(np.float32)).ravel()
 
 
 def predict(xa, ya, xb, rs=0):
-    if os.environ.get("LEARNER") == "tabm":
-        return fit_tabm(xa, ya, rs)(xb)
+    if os.environ.get("LEARNER"):
+        return fit_other(xa, ya, rs, {"tabm": "TabM_D_Regressor", "xrfm": "XRFM_D_Regressor"}[os.environ["LEARNER"]])(xb)
     return fit(xa, ya, rs)(xb)
 
 
@@ -75,7 +75,16 @@ def main():
             ca, cb = I.item_cols("item1", X, y, ia, ib)
             h = f.join(pd.concat([ca, cb])).join(M.shrunk(P, ia, f.ktea3)[0])
         o.loc[ib, "fold"] = i
-        q = [predict(h.loc[ia], y[ia], h.loc[ib], r) for r in range(RUNS)]
+        if os.environ.get("SPLIT"):  # #61: one model per instrument, as s6
+            q = [np.zeros(len(ib)) for _ in range(RUNS)]
+            for g in (0, 1):
+                ja, jb = ia[f.ktea3[ia] == g], ib[f.ktea3[ib] == g]
+                k = [c for c in h.columns if h.loc[ja, c].nunique() > 1]
+                for r in range(RUNS):
+                    q[r][ib.get_indexer(jb)] = predict(h.loc[ja, k], y[ja], h.loc[jb, k], r)
+                print(f"  ktea3={g}: {len(ja)} students, {len(k)} of {h.shape[1]} columns", flush=True)
+        else:
+            q = [predict(h.loc[ia], y[ia], h.loc[ib], r) for r in range(RUNS)]
         o.loc[ib, "mlp"], o.loc[ib, "first"] = np.mean(q, axis=0), q[0]
         print(f"seed {s} fold {i} columns {h.shape[1]}", flush=True)
     o.to_parquet(f"{out}/{s}.parquet")
