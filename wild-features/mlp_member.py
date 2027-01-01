@@ -4,7 +4,7 @@
   python wild-features/mlp_member.py <data_dir> <forced_dir> <seed> <out_dir>
   python wild-features/mlp_member.py report <shrunk_dir> <ans_fold_dir> <separate_dir> <out_dir> [seeds]
 Same predictions on torch 2.8 and 2.16 (to 3e-5).  COL=first in the report: random state 0 only.
-LEARNER=tabm: TabM in place of RealMLP (#59); MLP5=<dir> in the report: against v25. Saved predictions are per student:
+COLS=ans: the raw item answers (#60). LEARNER=tabm: TabM in place of RealMLP (#59); MLP5=<dir> in the report: against v25. Saved predictions are per student:
 they stay outside the repo. Prints aggregates only.
 """
 import os
@@ -69,12 +69,15 @@ def main():
     o = pd.DataFrame({"fold": 0, "y": y, "mlp": 0.0}, index=f.index)
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(X)):
         ia, ib = f.index[a], f.index[b]
-        ca, cb = I.item_cols("item1", X, y, ia, ib)
-        z = M.shrunk(P, ia, f.ktea3)[0]
+        if os.environ.get("COLS") == "ans":  # #60: the v4a columns (raw item answers), no item Ridge, no misfit
+            h = f.join(X[[c for c in X.columns if not c.endswith("#g")]])
+        else:
+            ca, cb = I.item_cols("item1", X, y, ia, ib)
+            h = f.join(pd.concat([ca, cb])).join(M.shrunk(P, ia, f.ktea3)[0])
         o.loc[ib, "fold"] = i
-        q = [predict(f.loc[ia].join(ca).join(z), y[ia], f.loc[ib].join(cb).join(z), r) for r in range(RUNS)]
+        q = [predict(h.loc[ia], y[ia], h.loc[ib], r) for r in range(RUNS)]
         o.loc[ib, "mlp"], o.loc[ib, "first"] = np.mean(q, axis=0), q[0]
-        print(f"seed {s} fold {i} columns {f.shape[1] + ca.shape[1] + z.to_frame().shape[1] if z.ndim == 1 else f.shape[1] + ca.shape[1] + z.shape[1]}", flush=True)
+        print(f"seed {s} fold {i} columns {h.shape[1]}", flush=True)
     o.to_parquet(f"{out}/{s}.parquet")
 
 
