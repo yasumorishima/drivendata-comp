@@ -6,7 +6,7 @@ m6 = the same column shrunk (#39), s6 = m6 with one model per instrument (#46), 
 mlp = RealMLP trained from scratch, five random states averaged (mlp_member.py, #57 and #58).
 Chosen by CV on the training students only. Each test student is predicted from their own row and the training rows only.
 "A / B / C" is the equal average of several members; v21 (#44) = v5 with four learners / v4a:ridge+tabpfn+icl / m6 with four;
-v22 (#46) = v21 / s6 with four.
+v22 (#46) = v21 / s6 with four; v25 (#58) = v22 / m6:mlp.
   [VARIANT=v8:gp] python wild-features/variant.py submit <data_dir> <out.csv>
 Prints aggregates only.
 """
