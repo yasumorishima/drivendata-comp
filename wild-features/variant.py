@@ -6,7 +6,8 @@ m6 = the same column shrunk (#39), s6 = m6 with one model per instrument (#46), 
 mlp = RealMLP trained from scratch, five random states averaged (mlp_member.py, #57 and #58), mitra = Mitra v2 (#50).
 Chosen by CV on the training students only. Each test student is predicted from their own row and the training rows only.
 "A / B / C" is the equal average of several members; v21 (#44) = v5 with four learners / v4a:ridge+tabpfn+icl / m6 with four;
-v22 (#46) = v21 / s6 with four; v25 (#58) = v22 / m6:mlp.
+v22 (#46) = v21 / s6 with four; v25 (#58) = v22 / m6:mlp;
+v26 (#61) = v25 / s6:mlp1 (mlp1 = one random state, the form that was measured).
   [VARIANT=v8:gp] python wild-features/variant.py submit <data_dir> <out.csv>
 Prints aggregates only.
 """
@@ -28,7 +29,7 @@ V4 = v4.table
 def one(name, out):
     cols, use = name.split(":")
     use = tuple(use.split("+"))
-    assert cols in ("v5", "v8", "m5", "m6", "s6", "v4a") and use and set(use) <= {"ridge", "tabpfn", "icl", "dpt", "gp", "mlp", "mitra"} and len(set(use)) == len(use)
+    assert cols in ("v5", "v8", "m5", "m6", "s6", "v4a") and use and set(use) <= {"ridge", "tabpfn", "icl", "dpt", "gp", "mlp", "mlp1", "mitra"} and len(set(use)) == len(use)
     v4.table = V4
     if cols == "v8":
         v4.table = v6.table

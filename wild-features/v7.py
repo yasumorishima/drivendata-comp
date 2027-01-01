@@ -40,7 +40,7 @@ def learners(ftr, y, fte, use, answers):
         gap = np.abs(one - p["tabpfn"][::90]).max()
         assert gap < 0.01, f"tabpfn: test rows influence each other ({gap})"
         print(f"tabpfn: one-row check on {len(one)} students, max diff {gap:.1e}", flush=True)
-    for n, f in (("icl", T.icl), ("dpt", T.dpt), ("mlp", mlp_member.fit5), ("mitra", mitra_member.fit)):
+    for n, f in (("icl", T.icl), ("dpt", T.dpt), ("mlp", mlp_member.fit5), ("mlp1", mlp_member.fit), ("mitra", mitra_member.fit)):
         if n not in use:
             continue
         g = f(ftr, y)

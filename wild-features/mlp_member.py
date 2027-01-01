@@ -108,7 +108,11 @@ def report():
             assert (g5.y == o.y).all() and (g5.fold == o.fold).all()
             v25 = (4 * v22 + g5.mlp) / 5
             print(f"seed {s} corr with v25 {np.corrcoef(q, v25)[0, 1]:.4f}, RealMLP {np.corrcoef(q, g5.mlp)[0, 1]:.4f}")
-            pairs = (("v25+new - v25", v25, (5 * v25 + q) / 6), ("new - v25", v25, q), ("new - v7", v7, q))
+            if "MLPSEP" in os.environ:  # all reference arms side by side; q = the per-instrument RealMLP
+                v26 = (5 * v25 + q) / 6
+                pairs = (("v22 - v7", v7, v22), ("v25 - v22", v22, v25), ("v26 - v25", v25, v26), ("v26 - v7", v7, v26))
+            else:
+                pairs = (("v25+new - v25", v25, (5 * v25 + q) / 6), ("new - v25", v25, q), ("new - v7", v7, q))
         else:
             pairs = (("v22+mlp - v22", v22, (4 * v22 + q) / 5), ("mlp - v22", v22, q), ("mlp - v7", v7, q))
         print(f"seed {s} corr of mlp with v22 {np.corrcoef(q, v22)[0, 1]:.4f}, v7 {np.corrcoef(q, v7)[0, 1]:.4f}")
