@@ -1,9 +1,9 @@
 {
-"memo": "Wild Features v22（v5・v4a・m6・s6 の等分平均、CV 0.2522、seed 9〜11 で v7 は 0.2369）：queue 17 番、比較の基準",
+"memo": "Wild Features v23 = m6:icl（TabICL v2 だけ、CV 0.2466 seed 6〜8、v7 との相関 0.962）：queue 14 番",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
 "base_url": "https://platform.k12-ai-infrastructure.org",
-"variant": "v5:ridge+tabpfn+icl+dpt / v4a:ridge+tabpfn+icl / m6:ridge+tabpfn+icl+dpt / s6:ridge+tabpfn+icl+dpt",
+"variant": "m6:icl",
 "feats": "wild-features/fresh.py"
 }
