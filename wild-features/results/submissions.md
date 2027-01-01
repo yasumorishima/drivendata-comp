@@ -24,3 +24,4 @@
 | 2026-12-26T04:44Z | 75bf371 | `wild-features/variant.py` | rc=0 latest 0.3556 / best 0.3854 / rank #169 / left 1/3 / LB #1 0.5220 / #15 0.4424 | Wild Features v19（v5:ridge+icl、CV 0.2378、v7 との相関 0.995）：queue 11 番、v5 の列だけの組  |
 | 2026-12-26T05:40Z | 9c84c3d | `wild-features/variant.py` | rc=0 latest 0.3709 / best 0.3854 / rank #170 / left 0/3 / LB #1 0.5220 / #15 0.4424 | Wild Features v20（m6:ridge+tabpfn+icl+dpt、CV 0.2486、seed 6〜8 で v7 は 0.2379）：queue 13 番、答え方の乱れを縮めた列  |
 | 2026-12-27T02:34Z | b41238c | `wild-features/variant.py` | rc=0 latest 0.3813 / best 0.3854 / rank #176 / left 2/3 / LB #1 0.5220 / #15 0.4424 | Wild Features v22（v5・v4a・m6・s6 の等分平均、CV 0.2522、seed 9〜11 で v7 は 0.2369）：queue 17 番、比較の基準  |
+| 2027-01-01T15:58Z | 4556715 | `wild-features/variant.py` | rc=0 latest 0.3813 / best 0.3854 / rank #209 / left 2/3 / LB #1 0.5220 / #15 0.4599 | Wild Features v23 = m6:icl（TabICL v2 だけ、CV 0.2466 seed 6〜8、v7 との相関 0.962）：queue 14 番  |
