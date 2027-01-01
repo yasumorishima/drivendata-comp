@@ -8,7 +8,8 @@ wheel (1.6.4), loaded from a folder without importing AutoGluon itself.
   python wild-features/mitra_member.py <data_dir> <forced_dir> <seed> <out_dir>
   python wild-features/mitra_member.py report <shrunk_dir> <ans_fold_dir> <separate_dir> <out_dir> [seeds]
   python wild-features/mitra_member.py check      (synthetic data: speed, one-by-one = all at once)
-Needs MITRA_SRC (folder holding autogluon/tabular/models/mitra) and MITRA_W (folder with config.json, model.safetensors).
+Optional: MITRA_SRC (folder holding autogluon/tabular/models/mitra) and MITRA_W (folder with config.json, model.safetensors);
+without them both are downloaded, versions pinned.
 """
 import os
 import sys
@@ -20,12 +21,31 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 _M = None
+WHL = "f3fc6e4ee0baf16c1d7558b4c386ba540fb77669e0f9a3dedf58d213962b7746"
+REV = "246c7d310fff04296a2388df5f448e3ffe809283"  # of autogluon/mitra-regressor-2
+
+
+def fetch():
+    """Model code and weights into a temporary folder, versions pinned (only public files come down, nothing goes up)."""
+    import glob
+    import hashlib
+    import subprocess
+    import tempfile
+    import zipfile
+    from huggingface_hub import snapshot_download
+    d = tempfile.mkdtemp()
+    subprocess.run([sys.executable, "-m", "pip", "download", "-q", "--no-deps", "-d", d, "autogluon.tabular==1.6.4"], check=True)
+    w = glob.glob(d + "/*.whl")[0]
+    assert hashlib.sha256(open(w, "rb").read()).hexdigest() == WHL
+    with zipfile.ZipFile(w) as z:
+        z.extractall(d + "/src", [n for n in z.namelist() if "/models/mitra/" in n])
+    return d + "/src", snapshot_download("autogluon/mitra-regressor-2", revision=REV, local_dir=d + "/w")
 
 
 def model():
     global _M
     if _M is None:
-        src = os.environ["MITRA_SRC"]
+        src, w = (os.environ["MITRA_SRC"], os.environ["MITRA_W"]) if "MITRA_SRC" in os.environ else fetch()
         p = ""
         for k in ("autogluon", "tabular", "models", "mitra", "_internal"):  # empty parents: AutoGluon is not imported
             p = f"{p}.{k}" if p else k
@@ -33,7 +53,7 @@ def model():
             m.__path__ = [os.path.join(src, *p.split("."))]
             sys.modules[p] = m
         from autogluon.tabular.models.mitra._internal.models.tab2d import Tab2D
-        _M = Tab2D.from_pretrained(os.environ["MITRA_W"], device="cpu").eval()
+        _M = Tab2D.from_pretrained(w, device="cpu").eval()
     return _M
 
 
@@ -63,6 +83,10 @@ def predict(xa, ya, xb, draws=4):
         v = (torch.softmax(q[0].float(), -1) * mid).sum(-1).numpy()
         out.append(1 - v if flip else v)
     return np.mean(out, axis=0) * (hi - lo) + lo
+
+
+def fit(xa, ya):
+    return lambda x: predict(xa, ya, x)
 
 
 def check():

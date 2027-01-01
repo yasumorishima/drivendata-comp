@@ -3,7 +3,8 @@
 
   python wild-features/mlp_member.py <data_dir> <forced_dir> <seed> <out_dir>
   python wild-features/mlp_member.py report <shrunk_dir> <ans_fold_dir> <separate_dir> <out_dir> [seeds]
-Same predictions on torch 2.8 and 2.16 (to 3e-5).  COL=first in the report: random state 0 only. Saved predictions are per student:
+Same predictions on torch 2.8 and 2.16 (to 3e-5).  COL=first in the report: random state 0 only.
+LEARNER=tabm: TabM in place of RealMLP (#59); MLP5=<dir> in the report: against v25. Saved predictions are per student:
 they stay outside the repo. Prints aggregates only.
 """
 import os
@@ -28,7 +29,21 @@ def fit(xa, ya, rs=0):
     return lambda x: m.predict(x.fillna(med).to_numpy(np.float32)).ravel()
 
 
+def fit_tabm(xa, ya, rs=0):
+    """#59: TabM (pytabkit defaults), 8 inner folds averaged."""
+    import torch
+    if not hasattr(torch.jit, "script"):
+        torch.jit.script = lambda f: f
+    from pytabkit import TabM_D_Regressor
+    m = TabM_D_Regressor(device="cpu", random_state=rs, n_cv=8, n_threads=1, verbosity=0)
+    med = xa.median()
+    m.fit(xa.fillna(med).to_numpy(np.float32), ya.to_numpy(np.float32))
+    return lambda x: m.predict(x.fillna(med).to_numpy(np.float32)).ravel()
+
+
 def predict(xa, ya, xb, rs=0):
+    if os.environ.get("LEARNER") == "tabm":
+        return fit_tabm(xa, ya, rs)(xb)
     return fit(xa, ya, rs)(xb)
 
 
@@ -59,7 +74,7 @@ def main():
         o.loc[ib, "fold"] = i
         q = [predict(f.loc[ia].join(ca).join(z), y[ia], f.loc[ib].join(cb).join(z), r) for r in range(RUNS)]
         o.loc[ib, "mlp"], o.loc[ib, "first"] = np.mean(q, axis=0), q[0]
-        print(f"seed {s} fold {i}", flush=True)
+        print(f"seed {s} fold {i} columns {f.shape[1] + ca.shape[1] + z.to_frame().shape[1] if z.ndim == 1 else f.shape[1] + ca.shape[1] + z.shape[1]}", flush=True)
     o.to_parquet(f"{out}/{s}.parquet")
 
 
@@ -76,8 +91,16 @@ def report():
         v7, m6 = (o[[f"{c}:{m}" for m in M.L]].mean(axis=1) for c in ("v5", "shr"))
         v22 = (v7 + n[["ridge", "tabpfn", "icl"]].mean(axis=1) + m6 + e[M.L].mean(axis=1)) / 4
         q = h[os.environ.get("COL", "mlp")]
+        if "MLP5" in os.environ:  # #59: the reference is v25 = v22 and RealMLP; q is the 6th member
+            g5 = pd.read_parquet(f"{os.environ['MLP5']}/{s}.parquet").reindex(n.index)
+            assert (g5.y == o.y).all() and (g5.fold == o.fold).all()
+            v25 = (4 * v22 + g5.mlp) / 5
+            print(f"seed {s} corr with v25 {np.corrcoef(q, v25)[0, 1]:.4f}, RealMLP {np.corrcoef(q, g5.mlp)[0, 1]:.4f}")
+            pairs = (("v25+new - v25", v25, (5 * v25 + q) / 6), ("new - v25", v25, q), ("new - v7", v7, q))
+        else:
+            pairs = (("v22+mlp - v22", v22, (4 * v22 + q) / 5), ("mlp - v22", v22, q), ("mlp - v7", v7, q))
         print(f"seed {s} corr of mlp with v22 {np.corrcoef(q, v22)[0, 1]:.4f}, v7 {np.corrcoef(q, v7)[0, 1]:.4f}")
-        for name, old, new in (("v22+mlp - v22", v22, (4 * v22 + q) / 5), ("mlp - v22", v22, q), ("mlp - v7", v7, q)):
+        for name, old, new in pairs:
             for i in range(5):
                 for g, k in (("all", o.ktea3 >= 0), ("ktea3", o.ktea3 == 1), ("wj4", o.ktea3 == 0)):
                     k = k & (o.fold == i)
