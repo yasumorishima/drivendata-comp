@@ -3,7 +3,7 @@
 
   python wild-features/mlp_member.py <data_dir> <forced_dir> <seed> <out_dir>
   python wild-features/mlp_member.py report <shrunk_dir> <ans_fold_dir> <separate_dir> <out_dir> [seeds]
-The run needs torch 2.8 (pytabkit 1.8.0 does not load on 2.16); the report does not. Saved predictions are per student:
+Same predictions on torch 2.8 and 2.16 (to 3e-5).  COL=first in the report: random state 0 only. Saved predictions are per student:
 they stay outside the repo. Prints aggregates only.
 """
 import os
@@ -14,9 +14,15 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
-def predict(xa, ya, xb):
+RUNS = int(os.environ.get("RUNS", "1"))  # 5 in #58: random states 0..4 averaged
+
+
+def predict(xa, ya, xb, rs=0):
+    import torch
+    if not hasattr(torch.jit, "script"):  # gone in recent torch; pytabkit only compiles small functions with it
+        torch.jit.script = lambda f: f
     from pytabkit import RealMLP_TD_Regressor
-    m = RealMLP_TD_Regressor(device="cpu", random_state=0, n_cv=8, n_threads=1, verbosity=0)
+    m = RealMLP_TD_Regressor(device="cpu", random_state=rs, n_cv=8, n_threads=1, verbosity=0)
     med = xa.median()  # RealMLP takes no gaps: training median
     xa, xb = xa.fillna(med), xb.fillna(med)
     m.fit(xa.to_numpy(np.float32), ya.to_numpy(np.float32))
@@ -42,7 +48,8 @@ def main():
         ca, cb = I.item_cols("item1", X, y, ia, ib)
         z = M.shrunk(P, ia, f.ktea3)[0]
         o.loc[ib, "fold"] = i
-        o.loc[ib, "mlp"] = predict(f.loc[ia].join(ca).join(z), y[ia], f.loc[ib].join(cb).join(z))
+        q = [predict(f.loc[ia].join(ca).join(z), y[ia], f.loc[ib].join(cb).join(z), r) for r in range(RUNS)]
+        o.loc[ib, "mlp"], o.loc[ib, "first"] = np.mean(q, axis=0), q[0]
         print(f"seed {s} fold {i}", flush=True)
     o.to_parquet(f"{out}/{s}.parquet")
 
@@ -59,7 +66,7 @@ def report():
             assert (o.fold == w.fold).all() and (o.y == w.y).all()
         v7, m6 = (o[[f"{c}:{m}" for m in M.L]].mean(axis=1) for c in ("v5", "shr"))
         v22 = (v7 + n[["ridge", "tabpfn", "icl"]].mean(axis=1) + m6 + e[M.L].mean(axis=1)) / 4
-        q = h.mlp
+        q = h[os.environ.get("COL", "mlp")]
         print(f"seed {s} corr of mlp with v22 {np.corrcoef(q, v22)[0, 1]:.4f}, v7 {np.corrcoef(q, v7)[0, 1]:.4f}")
         for name, old, new in (("v22+mlp - v22", v22, (4 * v22 + q) / 5), ("mlp - v22", v22, q), ("mlp - v7", v7, q)):
             for i in range(5):
