@@ -20,7 +20,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nori_member as N  # noqa: E402
 
-_M = None
+_M, DIST = None, None
 REV = "42d43f72723557a6efef7c52318a3833a8c99452"  # of nvidia/Kumo-Tabular
 
 
@@ -53,6 +53,8 @@ def fit(xa, ya):
             o = m(x_context=a, y_context=y, x_query=table(x, c), num_estimators=8, generator=torch.Generator().manual_seed(0))
         p = o.numerical.double().numpy()
         assert p.shape == (len(x), 999), p.shape
+        if DIST is not None and len(x) > 1:  # #84: spread and skew of the predicted distribution, one table per call
+            DIST.append(np.c_[p.std(1), p.mean(1) - np.median(p, 1)])
         p = p.mean(1)
         assert np.isfinite(p).all()
         return p
