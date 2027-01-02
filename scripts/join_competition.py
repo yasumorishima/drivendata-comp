@@ -38,11 +38,11 @@ def main():
         page.goto(BASE + comp)
         page.wait_for_load_state("networkidle")
         snap(page, out, "1_home")
-        btn = page.get_by_role("link", name=re.compile(r"^\s*(Compete|Register)!?\s*$", re.I))
+        btn = page.get_by_role("link", name=re.compile(r"^\s*(Compete|Register|Join( the)? competition)!?\s*$", re.I))
         if btn.count() == 0:
-            btn = page.get_by_role("button", name=re.compile(r"^\s*(Compete|Register)!?\s*$", re.I))
+            btn = page.get_by_role("button", name=re.compile(r"^\s*(Compete|Register|Join( the)? competition)!?\s*$", re.I))
         if btn.count() == 0:
-            print("no Compete!/Register! button: already joined?")
+            print("no Compete!/Register!/Join competition button: already joined?")
         else:
             btn.first.click()
             page.wait_for_timeout(3000)
@@ -54,7 +54,10 @@ def main():
             (out / "2_modal.html").write_text(scope.inner_html() if modal.count() else page.content(), encoding="utf-8")
             for cb in scope.locator("input[type=checkbox]").all():
                 try:
-                    if not cb.is_checked():
+                    label = cb.evaluate("e => (e.labels && e.labels[0] || e.parentElement).innerText || ''").strip()
+                    need = cb.get_attribute("required") is not None or re.search(r"rules|agree|eligib|terms|18", label, re.I)
+                    print("checkbox:", "required" if need else "optional, left empty", "|", label[:120])
+                    if need and not cb.is_checked():  # optional consents (mailing lists etc.) are the user's to give
                         cb.check(force=True)
                 except Exception as e:
                     print("checkbox:", e)
