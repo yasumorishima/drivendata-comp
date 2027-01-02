@@ -7,6 +7,7 @@ training students. s = 0 is the present column.
   python wild-features/item_share.py screen <data_dir> <cmudict.dict> [seeds]      # R2 of the column alone, 15 pairs
   python wild-features/item_share.py cv <data_dir> <cmudict.dict> <forced_dir> <seed> <out_dir>   # m6 with this column
   python wild-features/thin_member.py report <work_dir> <out_dir> [seeds]                         # in place of m6 in v26
+INNER=10 with cv (#71): the present column, training students' values averaged over that many inner 5-fold splits.
 Saved predictions are per student: they stay outside the repo.
 Prints aggregates only.
 """
@@ -94,6 +95,19 @@ def column(X, y, tr, te, Z, name="item_all"):
     return inner, pd.Series(f(rows(te)), index=te, name=name), S + [s]
 
 
+def repeated(X, y, tr, te, runs, name="item_all"):
+    """The present column; a training student's value = mean over `runs` inner splits of models without that student."""
+    c, out = I.ridge_col(X, y, tr, te, list(X.columns), name)
+    A, v, P = X.loc[tr].to_numpy(), y[tr].to_numpy(), [c.to_numpy()]  # split 0 is the present one
+    for r in range(1, runs):
+        q = np.zeros(len(tr))
+        for a, b in KFold(5, shuffle=True, random_state=r).split(tr):
+            q[b] = RidgeCV(alphas=I.ALPHAS).fit(A[a], v[a]).predict(A[b])
+        P.append(q)
+    print(f"sd between inner splits / sd of the column {np.std(P, 0, ddof=1).mean() / P[0].std():.3f}")
+    return pd.Series(np.mean(P, 0), index=tr, name=name), out
+
+
 def design(d, items, cmudict):
     """One property block for the answers, one for which items were given (the order of item_rows)."""
     z, miss = properties(items, cmu(cmudict))
@@ -130,11 +144,12 @@ def cv():
     d, dic, fd, s, out = sys.argv[2].rstrip("/") + "/", sys.argv[3], sys.argv[4].rstrip("/") + "/", int(sys.argv[5]), sys.argv[6]
     D = thin_member.Data(d, fd)
     f, X, y = D.f, D.X, D.y
+    runs = int(os.environ.get("INNER", "0"))
     Z, _ = design(d, D.items, dic)
     o = pd.DataFrame({"fold": 0, "y": y, **{m: 0.0 for m in M.L}}, index=f.index)
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(X)):
         ia, ib = f.index[a], f.index[b]
-        ca, cb, _ = column(X, y, ia, ib, Z)
+        ca, cb = repeated(X, y, ia, ib, runs) if runs else column(X, y, ia, ib, Z)[:2]
         h = f.join(pd.concat([ca, cb])).join(M.shrunk(D.P, ia, f.ktea3)[0])
         p = T.predict(h.loc[ia], y[ia], h.loc[ib])
         for m in M.L:
