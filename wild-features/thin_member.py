@@ -6,6 +6,7 @@ inner fold without that student). The given thetas cannot be recomputed: they mo
 among the training students) x (change of the mean score). Counts and gap flags stay. Held-out students are never changed
 or copied.
   python wild-features/thin_member.py <data_dir> <forced_dir> <seed> <out_dir>
+MODE=swap (#68): no doubling; RUNS (4) training sets in which every student is replaced by a thinned row, predictions averaged.
   python wild-features/thin_member.py check <data_dir> <forced_dir>       (KEEP=1 gives the original rows)
   python wild-features/thin_member.py report <work_dir> <out_dir> [seeds]
 Saved predictions are per student: they stay outside the repo. Prints aggregates only.
@@ -91,9 +92,15 @@ def main():
     o = pd.DataFrame({"fold": 0, "y": D.y, **{m: 0.0 for m in M.L}}, index=D.f.index)
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(D.X)):
         ia, ib = D.f.index[a], D.f.index[b]
-        fa, ya, fb = D.rows(ia, ib, np.random.default_rng([s, i]), KEEP)
-        for m, v in T.predict(fa, ya, fb).items():
-            o.loc[ib, m] = v
+        swap = os.environ.get("MODE") == "swap"
+        ps = []
+        for r in range(int(os.environ.get("RUNS", "4")) if swap else 1):
+            fa, ya, fb = D.rows(ia, ib, np.random.default_rng([s, i, r] if swap else [s, i]), KEEP)
+            if swap:
+                fa, ya = fa.iloc[len(ia):], ya.iloc[len(ia):]
+            ps.append(T.predict(fa, ya, fb))
+        for m in M.L:
+            o.loc[ib, m] = np.mean([p[m] for p in ps], axis=0)
         o.loc[ib, "fold"] = i
         print(f"seed {s} fold {i} rows {len(fa)} columns {fa.shape[1]}", flush=True)
     o["thin"] = o[M.L].mean(axis=1)
