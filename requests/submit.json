@@ -1,9 +1,9 @@
 {
-"memo": "Wild Features v26（v22 の 4 つ・RealMLP・検査ごとの RealMLP の等分平均、CV 0.2487 seed 18〜20、同じ seed で v7 は 0.2275）：比較の基準",
+"memo": "Wild Features v27 = m6:mlp（RealMLP だけ、乱数 5 回の平均、CV 0.2354 seed 18〜20、同じ seed で v7 は 0.2275、v7 との相関 0.924）：queue 19 番",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
 "base_url": "https://platform.k12-ai-infrastructure.org",
-"variant": "v5:ridge+tabpfn+icl+dpt / v4a:ridge+tabpfn+icl / m6:ridge+tabpfn+icl+dpt / s6:ridge+tabpfn+icl+dpt / m6:mlp / s6:mlp1",
+"variant": "m6:mlp",
 "feats": "wild-features/fresh.py"
 }
