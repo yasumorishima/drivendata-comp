@@ -21,7 +21,7 @@ SEEDS, GROUP = (12, 13, 14), 180
 
 
 def atoms(w, s):
-    r = {k: pd.read_parquet(f"{w}/{k}/{s}.parquet") for k in ("shrunk", "ansn", "sep", "mlp5", "mlpsep", "tabm", "xrfm", "mlpans", "ebm", "tune")}
+    r = {k: pd.read_parquet(f"{w}/{k}/{s}.parquet") for k in ("shrunk", "ansn", "sep", "mlp5", "mlpsep", "tabm", "xrfm", "mlpans", "ebm", "tune", "nori")}
     o = r["shrunk"]
     o.index = r["ansn"].index
     r = {k: x.reindex(o.index) for k, x in r.items()}
@@ -29,7 +29,7 @@ def atoms(w, s):
     q = {f"v5:{m}": o[f"v5:{m}"] for m in M.L} | {f"m6:{m}": o[f"shr:{m}"] for m in M.L}
     q |= {f"v4a:{m}": r["ansn"][m] for m in ("ridge", "tabpfn", "icl")} | {f"s6:{m}": r["sep"][m] for m in M.L}
     q |= {"m6:mlp": r["mlp5"].mlp, "s6:mlp1": r["mlpsep"].mlp, "m6:tabm": r["tabm"].mlp, "s6:xrfm": r["xrfm"].mlp,
-          "v4a:mlp": r["mlpans"].mlp, "m6:ebm": r["ebm"].mono, "m6:tune": r["tune"].tune}
+          "v4a:mlp": r["mlpans"].mlp, "m6:ebm": r["ebm"].mono, "m6:tune": r["tune"].tune, "m6r:nori": r["nori"].nori}
     return o.y.to_numpy(), pd.DataFrame(q)
 
 
