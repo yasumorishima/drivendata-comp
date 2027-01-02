@@ -126,7 +126,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
 
 ## 🔴 賞金のあるコンペだけをやる（2026-12-01 user 指示：「練習コンペはもういい　賞金のみやる」）
 
-- 進めるのは賞金のある開催中コンペだけ（今は **Where the Wild Features Are**）。
+- 進めるのは賞金のある開催中コンペだけ（今は **Where the Wild Features Are**。01-02 から **AI & Social Science Prediction League** も）。
 - What's Up Docs（練習・最高 LB 0.2031、2 位）は 12-01 で終了。提出・実験・統計解析はしない。記録（`whats-up-docs/`・`notes/whats-up-docs/`）は残す。
 - 賞金の無いコンペ（SNOMED CT Benchmark・練習コンペ 5 件）も扱わない。Check Competitions では賞金のある新規コンペだけを拾う（参加資格は日本在住で確かめる）。
 
@@ -206,7 +206,7 @@ PC の Claude Code に `notes/LOCAL_HANDOFF.md` の依頼文を貼ってもら�
   - v25（#58）：v22 の 4 つ ＋ RealMLP（`m6:mlp`、乱数 5 回の平均）の等分平均。 使っていない seed 12〜17 の 30 対で v22 比 +0.0041（p 0.004）、ktea3 +0.0025・wj4 +0.0060。別の seed の組（6〜8・9〜11）でも +0.004。効いたのは学習器の種類の違い（1 回だけでも同じ）。
   - 運営の新しい回答は `notes/wild-features/rules.md` の末尾。締切は公式ページで 01-19 のまま。
   - 提出の点の読み取りを直した（新しい行に点が付くまで待つ。前は前回の点を拾いうる作りだった。過去の記録は一覧と全部合っていた）。
-  - Check Competitions（#9）：**賞金のある新規 1 件 = AI & Social Science Prediction League**（$500,000、日本在住の個人は対象、最初の締めは 03-01）。参加は user の返事待ち。毎日の Routine を有効に戻すかも返事待ち（今は無効）。
+  - Check Competitions（#9）：**賞金のある新規 1 件 = AI & Social Science Prediction League**（$500,000、日本在住の個人は対象、最初の締めは 03-01）。**01-02 user「はい」→ 参加する（登録の手続き中、run 53220671637）。毎日の Routine も有効に戻した（01-19 まで。01-20 UTC 以降は止める）。** ルールの要点：Open 部門は外部 API 可、Reproducible 部門は公開の重みだけで MIT／Apache-2.0 公開。競技データは学習に使われない設定のサービスだけに渡し、終了後に消す。1 人 1 アカウント。提出の開始は 1 月下旬なので、01-19 までは Wild Features を優先する。
   - 01-02（UTC）：v26 を提出、採点待ち。大きく外している子の集計（log.md）：項目の型に取り残しは無く、ktea3 の予測上位 2 割の損失の 52% は 5 人（73% は予測より伸びた側）。
   - 次の手：v26 の点を見てから m6:mlp → s6:mlp1 → Mitra v2 だけ → m6:ebm、の順に 1 本ずつ（1 日 3 本）。平均に足す案は 14 本試したので、次は ktea3 のよくできる子の差を狙う手を issue に書いてから試す。大人の声は高さでは分けられない（log.md）。
 
