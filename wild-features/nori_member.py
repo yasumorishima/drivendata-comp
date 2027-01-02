@@ -16,6 +16,8 @@ from sklearn.model_selection import KFold
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+NAME = "nori"
+
 
 def fit(xa, ya):
     import torch
@@ -59,14 +61,14 @@ def cv():
     d, fd, s, out = sys.argv[1].rstrip("/") + "/", sys.argv[2].rstrip("/") + "/", int(sys.argv[3]), sys.argv[4]
     D = thin_member.Data(d, fd)
     f, X, y = D.f, D.X, D.y
-    o = pd.DataFrame({"fold": 0, "y": y, "nori": 0.0}, index=f.index)
+    o = pd.DataFrame({"fold": 0, "y": y, NAME: 0.0}, index=f.index)
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(X)):
         ia, ib = f.index[a], f.index[b]
         ca, cb = I.ridge_col(X, y, ia, ib, list(X.columns), "item_all", runs=10)
         h = f.join(pd.concat([ca, cb])).join(M.shrunk(D.P, ia, f.ktea3)[0])
         assert h.shape[1] == 29
         t = time.time()
-        o.loc[ib, "nori"] = fit(h.loc[ia], y[ia])(h.loc[ib])
+        o.loc[ib, NAME] = fit(h.loc[ia], y[ia])(h.loc[ib])
         o.loc[ib, "fold"] = i
         print(f"seed {s} fold {i} columns {h.shape[1]} {time.time() - t:.0f}s", flush=True)
     o.to_parquet(f"{out}/{s}.parquet")
@@ -84,9 +86,9 @@ def report():
         ref = v26 + (m6.thin - o[[f"shr:{m}" for m in M.L]].mean(axis=1)) / 6
         y, k3 = o.y, o.ktea3 == 1
         ss = (y - y.mean()).to_numpy()
-        print(f"seed {s} corr of nori with ref {t.nori.corr(ref):.4f}, icl {t.nori.corr(m6.icl):.4f}, dpt {t.nori.corr(m6.dpt):.4f}")
-        for c, (p, q) in {"7th - ref": (ref, (6 * ref + t.nori) / 7), "nori - v7": (v7, t.nori), "nori - m6r": (m6.thin, t.nori),
-                          "nori - icl": (m6.icl, t.nori)}.items():
+        print(f"seed {s} corr of {NAME} with ref {t[NAME].corr(ref):.4f}, icl {t[NAME].corr(m6.icl):.4f}, dpt {t[NAME].corr(m6.dpt):.4f}")
+        for c, (p, q) in {"7th - ref": (ref, (6 * ref + t[NAME]) / 7), f"{NAME} - v7": (v7, t[NAME]), f"{NAME} - m6r": (m6.thin, t[NAME]),
+                          f"{NAME} - icl": (m6.icl, t[NAME])}.items():
             for g, k in (("all", k3 | ~k3), ("ktea3", k3), ("wj4", ~k3)):
                 E.setdefault((c, g), []).append((((y - p) ** 2 - (y - q) ** 2) * k).to_numpy())
                 for i in range(5):
