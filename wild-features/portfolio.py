@@ -21,7 +21,7 @@ SEEDS, GROUP = (12, 13, 14), 180
 
 
 def atoms(w, s):
-    r = {k: pd.read_parquet(f"{w}/{k}/{s}.parquet") for k in ("shrunk", "ansn", "sep", "mlp5", "mlpsep", "tabm", "xrfm", "mlpans", "ebm", "tune", "nori")}
+    r = {k: pd.read_parquet(f"{w}/{k}/{s}.parquet") for k in ("shrunk", "ansn", "sep", "mlp5", "mlpsep", "tabm", "xrfm", "mlpans", "ebm", "tune", "nori", "kumo", "inner")}
     o = r["shrunk"]
     o.index = r["ansn"].index
     r = {k: x.reindex(o.index) for k, x in r.items()}
@@ -29,16 +29,17 @@ def atoms(w, s):
     q = {f"v5:{m}": o[f"v5:{m}"] for m in M.L} | {f"m6:{m}": o[f"shr:{m}"] for m in M.L}
     q |= {f"v4a:{m}": r["ansn"][m] for m in ("ridge", "tabpfn", "icl")} | {f"s6:{m}": r["sep"][m] for m in M.L}
     q |= {"m6:mlp": r["mlp5"].mlp, "s6:mlp1": r["mlpsep"].mlp, "m6:tabm": r["tabm"].mlp, "s6:xrfm": r["xrfm"].mlp,
-          "v4a:mlp": r["mlpans"].mlp, "m6:ebm": r["ebm"].mono, "m6:tune": r["tune"].tune, "m6r:nori": r["nori"].nori}
+          "v4a:mlp": r["mlpans"].mlp, "m6:ebm": r["ebm"].mono, "m6:tune": r["tune"].tune, "m6r:nori": r["nori"].nori, "m6r:kumo": r["kumo"].kumo}
+    q["_m6r"], q["_k3"] = r["inner"].thin, (o.ktea3 == 1).astype(float)  # not candidates: for the reference (#71, #79)
     return o.y.to_numpy(), pd.DataFrame(q)
 
 
 def main():
     w, n_add = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 8
     D = [atoms(w, s) for s in SEEDS]
-    y, A = D[0][0], list(D[0][1].columns)
+    y, A = D[0][0], [c for c in D[0][1].columns if c[0] != "_"]
     Q, N = np.stack([d[1].to_numpy() for d in D]), len(y)
-    ix = {a: i for i, a in enumerate(A)}
+    ix = {a: i for i, a in enumerate(D[0][1].columns)}
 
     def avg(groups):  # equal average of members, each the average of its models
         return np.mean([Q[:, :, [ix[a] for a in g]].mean(2) for g in groups], axis=0)
@@ -52,9 +53,15 @@ def main():
             "v20": [m6], "v21": [v5, v4a, m6], "v22": [v5, v4a, m6, s6], "v23": [["m6:icl"]], "v24": [["m6:dpt"]],
             "v26": [v5, v4a, m6, s6, ["m6:mlp"], ["s6:mlp1"]], "v27": [["m6:mlp"]], "v28": [["s6:mlp1"]]}
     cand = [c for k in (1, 2, 3) for c in itertools.combinations(A, k)]
-    P = np.stack([avg(v) for v in done.values()] + [avg([list(c)]) for c in cand], axis=2)
+    k3, kumo = Q[:, :, ix["_k3"]], Q[:, :, ix["m6r:kumo"]]
+
+    def plus(p, n):  # Kumo as one more member for the ktea3 students only; n = members already averaged
+        return np.where(k3 == 1, (n * p + kumo) / (n + 1), p)
+    r6 = avg([v5, v4a, ["_m6r"], s6, ["m6:mlp"], ["s6:mlp1"]])
+    special = {"reference (#79)": plus(r6, 6), "s6:icl / m6:mlp / s6:mlp1 / ktea3@m6r:kumo": plus(avg([["s6:icl"], ["m6:mlp"], ["s6:mlp1"]]), 3)}
+    P = np.stack([avg(v) for v in done.values()] + [avg([list(c)]) for c in cand] + list(special.values()), axis=2)
     E = ((y[None, :, None] - P) ** 2).mean(0)  # student x version, averaged over seeds
-    nd, names = len(done), list(done) + [" + ".join(c) for c in cand]
+    nd, names = len(done), list(done) + [" + ".join(c) for c in cand] + list(special)
     ref = P[:, :, names.index("v26")]
     corr = np.array([np.mean([np.corrcoef(P[s, :, j], ref[s])[0, 1] for s in range(len(D))]) for j in range(P.shape[2])])
 

@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nori_member as N  # noqa: E402
 
 _M = None
+REV = "42d43f72723557a6efef7c52318a3833a8c99452"  # of nvidia/Kumo-Tabular
 
 
 def model():
@@ -26,7 +27,12 @@ def model():
     if _M is None:
         import sdm
         import sdm.models.kumo.tabular.model as K
-        K.download_checkpoint = lambda repo_id, filename, **k: os.path.join(os.environ["KUMO"], filename)
+        def local(repo_id, filename, **k):  # weights pinned; only public files come down, nothing goes up
+            if "KUMO" in os.environ:
+                return os.path.join(os.environ["KUMO"], filename)
+            from huggingface_hub import hf_hub_download
+            return hf_hub_download(repo_id, filename, revision=REV)
+        K.download_checkpoint = local
         _M = sdm.models.KumoTabular(task="regression", device="cpu")
     return _M
 
