@@ -68,9 +68,14 @@ def cv():
         h = f.join(pd.concat([ca, cb])).join(M.shrunk(D.P, ia, f.ktea3)[0])
         assert h.shape[1] == 29
         t = time.time()
-        o.loc[ib, NAME] = fit(h.loc[ia], y[ia])(h.loc[ib])
+        n = []
+        for g in ((0, 1) if os.environ.get("SPLIT") else (None,)):  # SPLIT=1 (#80): one model per instrument
+            ja, jb = (q if g is None else q[f.ktea3[q] == g] for q in (ia, ib))
+            k = [c for c in h.columns if g is None or h.loc[ja, c].nunique() > 1]
+            o.loc[jb, NAME] = fit(h.loc[ja, k], y[ja])(h.loc[jb, k])
+            n.append(len(k))
         o.loc[ib, "fold"] = i
-        print(f"seed {s} fold {i} columns {h.shape[1]} {time.time() - t:.0f}s", flush=True)
+        print(f"seed {s} fold {i} columns {n} {time.time() - t:.0f}s", flush=True)
     o.to_parquet(f"{out}/{s}.parquet")
 
 

@@ -903,3 +903,8 @@ blending の項目について、難しい項目ほど予想より取れてい�
 - 🔴 **比較の基準は「v26 の m6 を m6r に替え、ktea3 の生徒の予測にだけ m6r:kumo を 7 つ目として等分で足した版」。** variant は「v5:ridge+tabpfn+icl+dpt / v4a:ridge+tabpfn+icl / m6r:ridge+tabpfn+icl+dpt / s6:ridge+tabpfn+icl+dpt / m6:mlp / s6:mlp1 / ktea3@m6r:kumo」。
 - `variant.py` に `kumo` と、`ktea3@`（最後に置く部品を ktea3 の生徒の平均にだけ入れる）を足した。
 - `portfolio.py` を作り直した：先頭は s6:icl / m6:mlp / s6:mlp1 / ktea3@m6r:kumo（+0.0069）。使っていない半分の生徒での伸びは 9 本で +0.0067（Kumo なしの 8 本では +0.0035）。この先頭の版は今の 21 番に #79 の形を足したもので、手で候補に加えた（LB は使っていない）。
+- テスト側の確認（手元、`m6r:ridge / ktea3@m6r:kumo`）：361 行すべてに値が入り、wj4 の生徒の予測は変わらない（差 4e-14）。1 人ずつの推論との差は 6e-6。提出に使える。
+
+### #80 Kumo Tabular を検査ごとに別々に学習した版を足す（`SPLIT=1`、`kumo_member.py split`、計算中）
+
+- 別々に学習する形は 4 学習器（#46）と RealMLP（#61）で効いた。#79 の基準に、全員へもう 1 つの部品として等分で足す。条件は #77 と同じ（非公開 #80）。

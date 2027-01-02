@@ -8,6 +8,7 @@ mean of the 999 quantiles. Run it without a network (unshare -rn). Prints aggreg
   python wild-features/kumo_member.py report <work_dir> <out_dir> [seeds]
   python wild-features/kumo_member.py ktea3 <work_dir> [seeds]     # #79: added for the ktea3 students only
   python wild-features/kumo_member.py nested <work_dir> [seeds]    # #79: none / nori / kumo chosen per instrument on half of the students
+  python wild-features/kumo_member.py split <work_dir> [seeds]     # #80: SPLIT=1 predictions (<work_dir>/kumosep) added to #79
 """
 import os
 import sys
@@ -94,6 +95,30 @@ def ktea3():
     print(f"students resampled 90% [{np.quantile(z, .05):+.5f}, {np.quantile(z, .95):+.5f}]")
 
 
+def split():
+    import misfit as M
+    r, E = {}, {}
+    for s in seeds("12,13,14"):
+        y, k3, fold, ref, (p,) = arms(sys.argv[2], s, ["kumo"])
+        t = pd.read_parquet(f"{sys.argv[2]}/kumosep/{s}.parquet")
+        assert (t.y.to_numpy() == y).all() and (t.fold.to_numpy() == fold).all()
+        t, base, n = t.kumo.to_numpy(), np.where(k3, p, ref), np.where(k3, 7, 6)
+        new = (n * base + t) / (n + 1)
+        print(f"seed {s} corr with the reference {np.corrcoef(t, base)[0, 1]:.4f}, kumo {np.corrcoef(t, 7 * p - 6 * ref)[0, 1]:.4f}")
+        for c, (u, v) in {"added - ref": (base, new), "s6r:kumo - m6r:kumo": (7 * p - 6 * ref, t)}.items():
+            E.setdefault(c, []).append((y - u) ** 2 - (y - v) ** 2)
+            for g, k in (("all", y == y), ("ktea3", k3), ("wj4", ~k3)):
+                for i in range(5):
+                    j = k & (fold == i)
+                    w = ((y[j] - y[j].mean()) ** 2).sum()
+                    r.setdefault(c, {}).setdefault(g, []).append([1 - ((y - z)[j] ** 2).sum() / w for z in (u, v)])
+    B = np.random.default_rng(0).integers(0, len(y), (4000, len(y)))
+    for c in r:
+        M.show(r[c], c)
+        z = np.mean(E[c], 0)[B].sum(1) / ((y[B] - y[B].mean(1, keepdims=True)) ** 2).sum(1)
+        print(f"{c} students resampled 90% [{np.quantile(z, .05):+.5f}, {np.quantile(z, .95):+.5f}]")
+
+
 def nested():
     from collections import Counter
     D = [arms(sys.argv[2], s, ["nori", "kumo"]) for s in seeds("12,13,14,18,19,20")]
@@ -114,4 +139,4 @@ def nested():
 
 if __name__ == "__main__":
     N.NAME, N.fit = "kumo", fit
-    {"report": N.report, "check": N.check, "ktea3": ktea3, "nested": nested}.get(sys.argv[1], N.cv)()
+    {"report": N.report, "check": N.check, "ktea3": ktea3, "nested": nested, "split": split}.get(sys.argv[1], N.cv)()
