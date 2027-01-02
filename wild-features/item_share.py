@@ -10,6 +10,7 @@ training students. s = 0 is the present column.
   python wild-features/item_share.py report <work_dir> <new_dir> [seeds]          # #72: every part of v26 with INNER=10
 INNER=10 with cv (#71): the present column, training students' values averaged over that many inner 5-fold splits.
 SLOPE=10 with cv (#73): the misfit column of a training student without their own answers in the item difficulties.
+SCALE=1 with cv (#75): learn the score standardised within the instrument (training students), then transform back.
 Saved predictions are per student: they stay outside the repo.
 Prints aggregates only.
 """
@@ -151,11 +152,17 @@ def cv():
     o = pd.DataFrame({"fold": 0, "y": y, **{m: 0.0 for m in M.L}}, index=f.index)
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(X)):
         ia, ib = f.index[a], f.index[b]
-        ca, cb = repeated(X, y, ia, ib, runs) if runs else column(X, y, ia, ib, Z)[:2]
+        m, sd = pd.Series(0.0, index=f.index), pd.Series(1.0, index=f.index)
+        if os.environ.get("SCALE"):  # mean and sd of the training students of the same instrument
+            g = y[ia].groupby(f.ktea3[ia])
+            m, sd = f.ktea3.map(g.mean()), f.ktea3.map(g.std())
+        u = (y[ia] - m[ia]) / sd[ia] * (y[ia].std() if os.environ.get("SCALE") else 1)
+        back = sd / (y[ia].std() if os.environ.get("SCALE") else 1)
+        ca, cb = repeated(X, u, ia, ib, runs) if runs else column(X, u, ia, ib, Z)[:2]
         h = f.join(pd.concat([ca, cb])).join(M.shrunk(D.P, ia, f.ktea3, int(os.environ.get("SLOPE", "0")))[0])
-        p = T.predict(h.loc[ia], y[ia], h.loc[ib])
-        for m in M.L:
-            o.loc[ib, m] = p[m]
+        p = T.predict(h.loc[ia], u, h.loc[ib])
+        for k in M.L:
+            o.loc[ib, k] = p[k] * back[ib].to_numpy() + m[ib].to_numpy()
         o.loc[ib, "fold"] = i
         print(f"seed {s} fold {i} columns {h.shape[1]}", flush=True)
     o["thin"] = o[M.L].mean(axis=1)  # the name thin_member.report reads
