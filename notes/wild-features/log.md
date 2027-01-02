@@ -928,3 +928,4 @@ blending の項目について、難しい項目ほど予想より取れてい�
 - 使えない：Google TabFM・Lattice・FlexTab（非商用）。EXAONE-Tabular・Seldon は独自のライセンス（未確認）。
 - **TabSil 1.5**（aiden-jeon/tabsil-1-5、Apache-2.0、合成データだけで学習、2.2 億パラメータ、ログイン不要）：作りは Kumo・TabPFN-3.5・TabICL v2 の組み合わせで、重みは独自。次に #83 として測る候補。
 - SAP RPT-1（旧 ConTextTab、Apache-2.0、実在の表で学習）：作りが一番違うが、重みの取得に Hugging Face のログインが要る。
+- `v4a:kumo` のテスト側の確認（手元、4 スレッドで 10 分以内）：361 行すべてに値が入り、1 人ずつの推論との差は 3e-6。22 番以降の提出に使える。
