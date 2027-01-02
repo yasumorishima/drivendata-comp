@@ -103,7 +103,7 @@ def split():
         y, k3, fold, ref, (p,) = arms(sys.argv[2], s, ["kumo"])
         t = pd.read_parquet(f"{sys.argv[2]}/{os.environ.get("NEW", "kumosep")}/{s}.parquet")
         assert (t.y.to_numpy() == y).all() and (t.fold.to_numpy() == fold).all()
-        t, base, n = t.kumo.to_numpy(), np.where(k3, p, ref), np.where(k3, 7, 6)
+        t, base, n = t.drop(columns=["y", "fold"]).iloc[:, 0].to_numpy(), np.where(k3, p, ref), np.where(k3, 7, 6)
         new = (n * base + t) / (n + 1)
         print(f"seed {s} corr with the reference {np.corrcoef(t, base)[0, 1]:.4f}, kumo {np.corrcoef(t, 7 * p - 6 * ref)[0, 1]:.4f}")
         for c, (u, v) in {"added - ref": (base, new), "new - m6r:kumo": (7 * p - 6 * ref, t)}.items():
