@@ -1,9 +1,9 @@
 {
-"memo": "Wild Features v27 = m6:mlp（RealMLP だけ、乱数 5 回の平均、CV 0.2354 seed 18〜20、同じ seed で v7 は 0.2275、v7 との相関 0.924）：queue 19 番",
+"memo": "Wild Features v28 = s6:mlp1（検査の種類ごとに学習した RealMLP だけ、CV 0.2303 seed 18〜20、同じ seed で v7 は 0.2275、v7 との相関 0.889）：queue 20 番",
 "comp": "/competitions/4/literacy-speech-modeling/",
 "data": "wild-features",
 "script": "wild-features/variant.py",
 "base_url": "https://platform.k12-ai-infrastructure.org",
-"variant": "m6:mlp",
+"variant": "s6:mlp1",
 "feats": "wild-features/fresh.py"
 }
