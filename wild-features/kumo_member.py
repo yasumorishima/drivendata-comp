@@ -9,6 +9,7 @@ mean of the 999 quantiles. Run it without a network (unshare -rn). Prints aggreg
   python wild-features/kumo_member.py ktea3 <work_dir> [seeds]     # #79: added for the ktea3 students only
   python wild-features/kumo_member.py nested <work_dir> [seeds]    # #79: none / nori / kumo chosen per instrument on half of the students
   python wild-features/kumo_member.py split <work_dir> [seeds]     # #80: SPLIT=1 predictions (<work_dir>/kumosep) added to #79
+  python wild-features/kumo_member.py both <work_dir> [seeds] / both-nested <work_dir>   # #81: Nori and s6r:kumo too, ktea3 only
 """
 import os
 import sys
@@ -119,6 +120,50 @@ def split():
         print(f"{c} students resampled 90% [{np.quantile(z, .05):+.5f}, {np.quantile(z, .95):+.5f}]")
 
 
+def nine(s):
+    """Outcome, ktea3, fold, the #79 reference, and it with Nori / s6r:kumo / both added for the ktea3 students."""
+    y, k3, fold, ref, (k, n) = arms(sys.argv[2], s, ["kumo", "nori"])
+    t = pd.read_parquet(f"{sys.argv[2]}/kumosep/{s}.parquet")
+    assert (t.y.to_numpy() == y).all() and (t.fold.to_numpy() == fold).all()
+    n, t = 7 * n - 6 * ref, t.kumo.to_numpy()
+    return y, k3, fold, [np.where(k3, v, ref) for v in (k, (7 * k + n) / 8, (7 * k + t) / 8, (7 * k + n + t) / 9)]
+
+
+def both():
+    import misfit as M
+    r, E = {}, {}
+    for s in seeds("15,16,17"):
+        y, k3, fold, P = nine(s)
+        for c, q in zip(("nori", "s6r:kumo", "both (main)"), P[1:]):
+            E.setdefault(c, []).append((y - P[0]) ** 2 - (y - q) ** 2)
+            for g, k in (("all", y == y), ("ktea3", k3)):
+                for i in range(5):
+                    j = k & (fold == i)
+                    v = ((y[j] - y[j].mean()) ** 2).sum()
+                    r.setdefault(c, {}).setdefault(g, []).append([1 - ((y - z)[j] ** 2).sum() / v for z in (P[0], q)])
+    B = np.random.default_rng(0).integers(0, len(y), (4000, len(y)))
+    for c in r:
+        M.show(r[c], c)
+        z = np.mean(E[c], 0)[B].sum(1) / ((y[B] - y[B].mean(1, keepdims=True)) ** 2).sum(1)
+        print(f"{c} students resampled 90% [{np.quantile(z, .05):+.5f}, {np.quantile(z, .95):+.5f}]")
+
+
+def both_nested():
+    from collections import Counter
+    D = [nine(s) for s in seeds("12,13,14,18,19,20")]
+    y, k3 = D[0][:2]
+    L = np.mean([[(y - z) ** 2 for z in d[3]] for d in D], axis=0)
+    rng, out, pick = np.random.default_rng(0), [], Counter()
+    for _ in range(100):
+        h = np.zeros(len(y), bool)
+        h[rng.permutation(len(y))[:len(y) // 2]] = True
+        c = int(L[:, h & k3].mean(1).argmin())
+        out.append([(L[0] - L[c])[j].sum() / ((y[j] - y[j].mean()) ** 2).sum() for j in (h, ~h)])
+        pick[("none", "nori", "s6r:kumo", "both")[c]] += 1
+    a, b = np.array(out).T
+    print(f"gain on the choosing half {a.mean():+.4f}, on the other half {b.mean():+.4f} (sd {b.std():.4f}), positive {(b > 0).sum()}/100; picked {dict(pick)}")
+
+
 def nested():
     from collections import Counter
     D = [arms(sys.argv[2], s, ["nori", "kumo"]) for s in seeds("12,13,14,18,19,20")]
@@ -139,4 +184,4 @@ def nested():
 
 if __name__ == "__main__":
     N.NAME, N.fit = "kumo", fit
-    {"report": N.report, "check": N.check, "ktea3": ktea3, "nested": nested, "split": split}.get(sys.argv[1], N.cv)()
+    {"report": N.report, "check": N.check, "ktea3": ktea3, "nested": nested, "split": split, "both": both, "both-nested": both_nested}.get(sys.argv[1], N.cv)()
