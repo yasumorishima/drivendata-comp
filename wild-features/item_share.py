@@ -7,6 +7,7 @@ training students. s = 0 is the present column.
   python wild-features/item_share.py screen <data_dir> <cmudict.dict> [seeds]      # R2 of the column alone, 15 pairs
   python wild-features/item_share.py cv <data_dir> <cmudict.dict> <forced_dir> <seed> <out_dir>   # m6 with this column
   python wild-features/thin_member.py report <work_dir> <out_dir> [seeds]                         # in place of m6 in v26
+  python wild-features/item_share.py report <work_dir> <new_dir> [seeds]          # #72: every part of v26 with INNER=10
 INNER=10 with cv (#71): the present column, training students' values averaged over that many inner 5-fold splits.
 Saved predictions are per student: they stay outside the repo.
 Prints aggregates only.
@@ -97,7 +98,7 @@ def column(X, y, tr, te, Z, name="item_all"):
 
 def repeated(X, y, tr, te, runs, name="item_all"):
     """The present column; a training student's value = mean over `runs` inner splits of models without that student."""
-    c, out = I.ridge_col(X, y, tr, te, list(X.columns), name)
+    c, out = I.ridge_col(X, y, tr, te, list(X.columns), name, runs=1)
     A, v, P = X.loc[tr].to_numpy(), y[tr].to_numpy(), [c.to_numpy()]  # split 0 is the present one
     for r in range(1, runs):
         q = np.zeros(len(tr))
@@ -160,5 +161,40 @@ def cv():
     o.to_parquet(f"{out}/{s}.parquet")
 
 
+def report():
+    """v26 with the averaged column in m6 only (#71) against the same column in v5, m6, s6 and both RealMLP parts (#72)."""
+    import twin_member as W
+    w, n = sys.argv[2:4]
+    r, E, ss = {}, {}, None
+    for s in [int(v) for v in (sys.argv[4] if len(sys.argv) > 4 else "12,13,14").split(",")]:
+        P = {}
+        for k, q in (("old", w), ("new", n)):
+            o, v7, v26 = W.v26(q, s)
+            g, h = (pd.read_parquet(f"{q}/{m}/{s}.parquet").mlp.reindex(o.index) for m in ("mlp5", "mlpsep"))
+            e = pd.read_parquet(f"{q}/sep/{s}.parquet").reindex(o.index)[M.L].mean(axis=1)
+            P[k] = {"v5": v7, "m6": o[[f"shr:{m}" for m in M.L]].mean(axis=1), "s6": e, "m6:mlp": g, "s6:mlp1": h, "v26": v26}
+        t = pd.read_parquet(f"{w}/inner/{s}.parquet").reindex(o.index)
+        print(f"seed {s} m6 as in #71: max diff {(t.thin - P['new']['m6']).abs().max():.1e}")
+        a, b = P["old"], P["new"]
+        ref = a["v26"] + (b["m6"] - a["m6"]) / 6
+        y, k3 = o.y, o.ktea3 == 1
+        ss = (y - y.mean()).to_numpy()
+        arms = {"all - ref": (ref, b["v26"]), **{f"  {k} only": (ref, ref + (b[k] - a[k]) / 6) for k in ("v5", "s6", "m6:mlp", "s6:mlp1")},
+                **{f"  {k} alone": (a[k], b[k]) for k in ("v5", "s6", "m6:mlp", "s6:mlp1")}, "all - v26": (a["v26"], b["v26"])}
+        for c, (p, q) in arms.items():
+            E.setdefault(c, []).append(((y - p) ** 2 - (y - q) ** 2).to_numpy())
+            for i in range(5):
+                for g, k in (("all", k3 | ~k3), ("ktea3", k3), ("wj4", ~k3)):
+                    k = k & (o.fold == i)
+                    v = ((y[k] - y[k].mean()) ** 2).sum()
+                    r.setdefault(c, {}).setdefault(g, []).append([1 - ((y - z)[k] ** 2).sum() / v for z in (p, q)])
+    B = np.random.default_rng(0).integers(0, len(ss), (4000, len(ss)))
+    V = np.array([((ss[b] - ss[b].mean()) ** 2).sum() for b in B])
+    for c in r:
+        M.show(r[c], c)
+        z = np.mean(E[c], 0)[B].sum(1) / V
+        print(f"{c} students resampled 90% [{np.quantile(z, .05):+.5f}, {np.quantile(z, .95):+.5f}]")
+
+
 if __name__ == "__main__":
-    {"screen": screen, "cv": cv}[sys.argv[1]]()
+    {"screen": screen, "cv": cv, "report": report}[sys.argv[1]]()

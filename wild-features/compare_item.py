@@ -42,12 +42,16 @@ def item_rows(d, part, items=None):
     return x, items
 
 
-def ridge_col(X, y, tr, te, cols, name):
+INNER = int(os.environ.get("INNER", "1"))  # inner 5-fold splits averaged for the training students (#71: 10)
+
+
+def ridge_col(X, y, tr, te, cols, name, runs=None):
     def fit(ids):
         return RidgeCV(alphas=ALPHAS).fit(X.loc[ids, cols], y[ids])
-    inner = pd.Series(index=tr, dtype=float)
-    for a, b in KFold(5, shuffle=True, random_state=0).split(tr):
-        inner[tr[b]] = fit(tr[a]).predict(X.loc[tr[b], cols])
+    inner, runs = pd.Series(0.0, index=tr), runs or INNER
+    for r in range(runs):
+        for a, b in KFold(5, shuffle=True, random_state=r).split(tr):
+            inner[tr[b]] += fit(tr[a]).predict(X.loc[tr[b], cols]) / runs
     return inner.rename(name), pd.Series(fit(tr).predict(X.loc[te, cols]), index=te, name=name)
 
 
