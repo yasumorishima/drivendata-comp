@@ -9,6 +9,7 @@ training students. s = 0 is the present column.
   python wild-features/thin_member.py report <work_dir> <out_dir> [seeds]                         # in place of m6 in v26
   python wild-features/item_share.py report <work_dir> <new_dir> [seeds]          # #72: every part of v26 with INNER=10
 INNER=10 with cv (#71): the present column, training students' values averaged over that many inner 5-fold splits.
+SLOPE=10 with cv (#73): the misfit column of a training student without their own answers in the item difficulties.
 Saved predictions are per student: they stay outside the repo.
 Prints aggregates only.
 """
@@ -151,7 +152,7 @@ def cv():
     for i, (a, b) in enumerate(KFold(5, shuffle=True, random_state=s).split(X)):
         ia, ib = f.index[a], f.index[b]
         ca, cb = repeated(X, y, ia, ib, runs) if runs else column(X, y, ia, ib, Z)[:2]
-        h = f.join(pd.concat([ca, cb])).join(M.shrunk(D.P, ia, f.ktea3)[0])
+        h = f.join(pd.concat([ca, cb])).join(M.shrunk(D.P, ia, f.ktea3, int(os.environ.get("SLOPE", "0")))[0])
         p = T.predict(h.loc[ia], y[ia], h.loc[ib])
         for m in M.L:
             o.loc[ib, m] = p[m]

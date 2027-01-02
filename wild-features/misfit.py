@@ -155,16 +155,30 @@ def column(M, tr, ktea3):
     return ((u - u.loc[tr].mean()) / u.loc[tr].std()).fillna(0).rename("misfit")
 
 
-def shrunk(M, tr, ktea3):
-    """#39: the slope as S / (J + 1/tau2); tau2 (spread of true slopes) by moments from the training ktea3 students."""
-    x = M.loc[:, M.loc[tr].notna().sum() > 0]
+def slope_parts(x, tr):
+    """Numerator S and information J of the slope for every student, item difficulties from the students tr."""
+    x = x.loc[:, x.loc[tr].notna().sum() > 0]
     b, k, v = difficulty(x.loc[tr]), x.notna().to_numpy(), x.fillna(0).to_numpy()
     p = 1 / (1 + np.exp(-(ability(k, v, b, np.zeros(len(x)), 60)[:, None] - b)))
     d = (b - ((b * k).sum(1) / np.maximum(k.sum(1), 1))[:, None]) * k
-    S, J = pd.Series((d * (v - p)).sum(1), index=x.index), pd.Series((d ** 2 * p * (1 - p)).sum(1), index=x.index)
+    return pd.Series((d * (v - p)).sum(1), index=x.index), pd.Series((d ** 2 * p * (1 - p)).sum(1), index=x.index)
+
+
+def shrunk(M, tr, ktea3, runs=0):
+    """#39: the slope as S / (J + 1/tau2); tau2 (spread of true slopes) by moments from the training ktea3 students.
+    runs > 0 (#73): a training student's own answers are kept out of the difficulties used for that student, as for a
+    test student (mean over `runs` inner 5-fold splits)."""
+    S, J = slope_parts(M, tr)
     g = tr[(ktea3[tr] == 1) & (J[tr] > 0)]
     tau2 = max(float((S[g] ** 2 - J[g]).sum() / (J[g] ** 2).sum()), 0.01)
     u = (S / (J + 1 / tau2)).where(ktea3 == 1)
+    if runs:
+        w = pd.Series(0.0, index=tr)
+        for r in range(runs):
+            for a, b in KFold(5, shuffle=True, random_state=r).split(tr):
+                S, J = slope_parts(M.loc[tr], tr[a])
+                w[tr[b]] += (S / (J + 1 / tau2))[tr[b]] / runs
+        u.loc[tr] = w.where(ktea3[tr] == 1)
     return ((u - u.loc[tr].mean()) / u.loc[tr].std()).fillna(0).rename("misfit"), tau2
 
 
