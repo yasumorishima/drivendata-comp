@@ -48,4 +48,4 @@
 - topic 137（12-10）：TabICL v2・Mitra・Mitra v2 は使ってよい（版を固定、LICENSE と NOTICE を残す）。topic 140（12-15）：TabDPT・TabM・RealMLP は可、LimiX は不可。
 - topic 152（12-29）・146（12-27）：Qwen2-Audio・Qwen2.5-Omni・Gemma 3n・WavLM は手元で回すなら可。
 - topic 155（12-29）：GitHub の codespace は不可（12-23 の回答と同じ理由）。
-- topic 163（12-31、未回答）：締切が 01-14 という質問が出ている。公式ページ（概要・日程図・規約の要点）は全部 2027-01-19 23:59 UTC。
+- topic 163（12-31。01-01 の返信で、提出の締切 01-19 23:59 UTC・write-up 02-08 23:59 UTC を確認）：締切が 01-14 という質問が出ている。公式ページ（概要・日程図・規約の要点）は全部 2027-01-19 23:59 UTC。
