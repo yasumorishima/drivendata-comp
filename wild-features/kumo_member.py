@@ -8,7 +8,7 @@ mean of the 999 quantiles. Run it without a network (unshare -rn). Prints aggreg
   python wild-features/kumo_member.py report <work_dir> <out_dir> [seeds]
   python wild-features/kumo_member.py ktea3 <work_dir> [seeds]     # #79: added for the ktea3 students only
   python wild-features/kumo_member.py nested <work_dir> [seeds]    # #79: none / nori / kumo chosen per instrument on half of the students
-  python wild-features/kumo_member.py split <work_dir> [seeds]     # #80: SPLIT=1 predictions (<work_dir>/kumosep) added to #79
+  python wild-features/kumo_member.py split <work_dir> [seeds]     # #80: SPLIT=1 predictions (<work_dir>/kumosep) added to #79; NEW=kumoans for #82
   python wild-features/kumo_member.py both <work_dir> [seeds] / both-nested <work_dir>   # #81: Nori and s6r:kumo too, ktea3 only
 """
 import os
@@ -101,12 +101,12 @@ def split():
     r, E = {}, {}
     for s in seeds("12,13,14"):
         y, k3, fold, ref, (p,) = arms(sys.argv[2], s, ["kumo"])
-        t = pd.read_parquet(f"{sys.argv[2]}/kumosep/{s}.parquet")
+        t = pd.read_parquet(f"{sys.argv[2]}/{os.environ.get("NEW", "kumosep")}/{s}.parquet")
         assert (t.y.to_numpy() == y).all() and (t.fold.to_numpy() == fold).all()
         t, base, n = t.kumo.to_numpy(), np.where(k3, p, ref), np.where(k3, 7, 6)
         new = (n * base + t) / (n + 1)
         print(f"seed {s} corr with the reference {np.corrcoef(t, base)[0, 1]:.4f}, kumo {np.corrcoef(t, 7 * p - 6 * ref)[0, 1]:.4f}")
-        for c, (u, v) in {"added - ref": (base, new), "s6r:kumo - m6r:kumo": (7 * p - 6 * ref, t)}.items():
+        for c, (u, v) in {"added - ref": (base, new), "new - m6r:kumo": (7 * p - 6 * ref, t)}.items():
             E.setdefault(c, []).append((y - u) ** 2 - (y - v) ** 2)
             for g, k in (("all", y == y), ("ktea3", k3), ("wj4", ~k3)):
                 for i in range(5):

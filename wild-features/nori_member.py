@@ -66,7 +66,9 @@ def cv():
         ia, ib = f.index[a], f.index[b]
         ca, cb = I.ridge_col(X, y, ia, ib, list(X.columns), "item_all", runs=10)
         h = f.join(pd.concat([ca, cb])).join(M.shrunk(D.P, ia, f.ktea3)[0])
-        assert h.shape[1] == 29
+        if os.environ.get("ANSWERS"):  # ANSWERS=1 (#82): the v4a columns, +1/-1/0 item answers in place of item_all and misfit
+            h = f.join(X[[c for c in X.columns if not c.endswith("#g")]])
+        assert h.shape[1] == (205 if os.environ.get("ANSWERS") else 29)
         t = time.time()
         n = []
         for g in ((0, 1) if os.environ.get("SPLIT") else (None,)):  # SPLIT=1 (#80): one model per instrument
